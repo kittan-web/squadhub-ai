@@ -285,12 +285,17 @@
             <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input id="input-search" type="search" placeholder="Cerca messaggi..." class="w-36 lg:w-48 h-8 pl-8 pr-2.5 rounded-md text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] transition-all" />
           </div>
+          <!-- Gemini Live AI Mode Button -->
+          <button id="btn-open-gemini" type="button" class="h-8 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] inline-flex items-center gap-1.5 transition-colors" title="Collega la tua Gemini API Key per far parlare gli agenti con una vera AI">
+            <span id="gemini-status-dot" class="w-2 h-2 rounded-full bg-[var(--muted-foreground)] opacity-50 shrink-0"></span>
+            <span id="gemini-status-label">Demo AI</span>
+          </button>
           <!-- Live Token & Cost Estimator Pill -->
-          <button id="btn-toggle-tokens" type="button" class="h-8 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] inline-flex items-center gap-1.5 transition-colors" title="Simulatore consumi token e costi API (0 token reali in locale)">
+          <button id="btn-toggle-tokens" type="button" class="h-8 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] inline-flex items-center gap-1.5 transition-colors" title="Contatore consumi token e costi API">
             <svg class="w-3.5 h-3.5 text-[var(--warning)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             <span id="header-tokens-label" class="font-mono tabular-nums">0 tok</span>
-            <span class="hidden md:inline text-[var(--muted-foreground)]">·</span>
-            <span id="header-cost-label" class="hidden md:inline font-mono tabular-nums text-[var(--muted-foreground)]">€0,0000</span>
+            <span class="hidden lg:inline text-[var(--muted-foreground)]">·</span>
+            <span id="header-cost-label" class="hidden lg:inline font-mono tabular-nums text-[var(--muted-foreground)]">€0,0000</span>
           </button>
           <!-- Theme Toggle -->
           <button id="btn-toggle-theme" type="button" class="h-8 w-8 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] inline-flex items-center justify-center transition-colors" title="Cambia tema Chiaro/Scuro" aria-label="Cambia tema">
@@ -500,6 +505,104 @@
         </button>
       </div>
       <div id="scenario-list" class="p-4 space-y-2.5 max-h-[65vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GEMINI LIVE AI CONFIGURATION (BYOK) -->
+  <div id="modal-gemini" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="modal-gemini-title">
+    <div class="w-full max-w-lg rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+        <div>
+          <h3 id="modal-gemini-title" class="text-sm font-semibold">Collega Gemini AI Live (BYOK)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Trasforma i 12 agenti della startup in veri agenti AI usando la tua Gemini API Key</p>
+        </div>
+        <button data-close-modal="modal-gemini" type="button" class="p-1 rounded hover:bg-[var(--sidebar)] text-[var(--muted-foreground)]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-gemini-config" class="p-5 space-y-4">
+        <!-- Privacy Notice -->
+        <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+          La chiave resta <strong class="text-[var(--foreground)]">solo nel tuo browser</strong> (<code class="font-mono">localStorage</code>) e chiama direttamente <code class="font-mono">generativelanguage.googleapis.com/v1/interactions</code>. Puoi generarne una su <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">Google AI Studio</a>.
+        </div>
+
+        <!-- Enable Live Mode Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold text-[var(--foreground)]">Attiva Modalità Gemini Live</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Se disattivo, gli agenti usano la simulazione locale a 0 token</div>
+          </div>
+          <input id="gemini-enabled" type="checkbox" class="w-4 h-4 accent-[var(--primary)]" />
+        </label>
+
+        <!-- API Key Input -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="gemini-api-key" class="text-xs font-medium text-[var(--muted-foreground)]">Gemini API Key</label>
+            <button id="btn-toggle-key-vis" type="button" class="text-xs text-[var(--link)] hover:underline">Mostra</button>
+          </div>
+          <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." class="w-full h-9 px-3 rounded-lg text-xs font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+
+        <!-- Model Strategy -->
+        <div>
+          <label for="gemini-model-strategy" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Modello Gemini (API v1 Interactions)</label>
+          <select id="gemini-model-strategy" class="w-full h-9 px-2.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+            <option value="gemini-helium">gemini-helium — Veloce &amp; bilanciato (Consigliato)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite — Ultra-economico</option>
+            <option value="hybrid">Ibrido Startup (gemini-4-neon Tech/Exec · gemini-helium Team)</option>
+            <option value="gemini-4-neon">gemini-4-neon — Frontier veloce su tutta l'azienda</option>
+            <option value="gemini-4-carbon">gemini-4-carbon — Massimo ragionamento &amp; coding</option>
+          </select>
+        </div>
+
+        <!-- Safety note -->
+        <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Protezione FinOps attiva: in modalità Live restano attivi la <strong class="text-[var(--foreground)]">finestra scorrevole</strong> (10 msg) e il <strong class="text-[var(--foreground)]">cap a 4 turni autonomi</strong>, e il contatore nell'header misura i token reali restituiti dall'API.
+        </div>
+
+        <!-- Test Result Feedback -->
+        <div id="gemini-test-status" class="hidden p-2.5 rounded-lg text-xs border"></div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex items-center gap-2">
+            <button id="btn-test-gemini" type="button" class="h-8 px-3 rounded-lg text-xs font-medium bg-[var(--sidebar)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] transition-colors">
+              Testa connessione
+            </button>
+            <button id="btn-clear-gemini-key" type="button" class="h-8 px-2.5 rounded-lg text-xs font-medium text-[var(--error)] hover:bg-[var(--sidebar)] transition-colors">
+              Rimuovi chiave
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-close-modal="modal-gemini" type="button" class="h-8 px-3 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--sidebar)]">Chiudi</button>
+            <button type="submit" class="h-8 px-4 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Salva</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE GENERATED WEBSITE PREVIEW -->
+  <div id="modal-preview" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/65" role="dialog" aria-modal="true" aria-labelledby="modal-preview-title">
+    <div class="w-full max-w-6xl h-[90vh] rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden flex flex-col">
+      <div class="h-12 px-4 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span>
+          <h3 id="modal-preview-title" class="text-xs sm:text-sm font-semibold truncate">Anteprima Sito Web Generato</h3>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-preview-desktop" type="button" class="h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">Desktop</button>
+          <button id="btn-preview-mobile" type="button" class="h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors">Mobile</button>
+          <button id="btn-preview-download" type="button" class="h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--link)] hover:bg-[var(--secondary)] transition-colors">Scarica HTML</button>
+          <button data-close-modal="modal-preview" type="button" class="p-1.5 rounded-md hover:bg-[var(--sidebar)] text-[var(--muted-foreground)]" aria-label="Chiudi anteprima">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-[var(--sidebar)] flex items-center justify-center overflow-hidden p-0 sm:p-3">
+        <iframe id="preview-iframe" title="Anteprima sito web generato dagli agenti AI" sandbox="allow-scripts" class="w-full h-full bg-white rounded-none sm:rounded-lg border border-[var(--border)] transition-all duration-200"></iframe>
+      </div>
     </div>
   </div>
 
@@ -887,6 +990,11 @@
 
       const SCENARIOS = [
         {
+          title: 'Nuovo Progetto Sito Web (Build Live)',
+          tag: 'Web Project',
+          prompt: 'Vogliamo lanciare un nuovo sito web moderno per un caffè specialty artigianale ("Caffè Aurora") con menu interattivo, storia e prenotazione tavolo. @pm @designer definite la struttura e @frontend genera subito un prototipo HTML/CSS/JS completo e funzionante in un unico blocco ```html!'
+        },
+        {
           title: 'Lancio v1.0 su Product Hunt',
           tag: 'Go-To-Market',
           prompt: 'Tra 48 ore lanciamo NovaStack v1.0 su Product Hunt e prevediamo un picco di 15.000 visite in un giorno. @ceo @growth @devops @support facciamo il check finale di readiness!'
@@ -921,25 +1029,32 @@
       const TOKEN_PROFILES = {
         flash: {
           label: 'Flash (Economico)',
-          desc: 'Modello leggero e veloce per tutti i 12 agenti della startup',
+          desc: 'Modello leggero e veloce (es. gemini-helium / flash-lite) per tutta la startup',
           inPer1M: 0.14,
           outPer1M: 0.55,
           reasoningOverhead: 0
         },
         hybrid: {
           label: 'Ibrido Startup',
-          desc: 'Pro su CEO/CTO/FE/BE/DevOps · Flash su PM/UX/QA/Growth/Sales/CS/FinOps',
+          desc: 'Frontier su CEO/CTO/FE/BE/DevOps · Helium/Flash su PM/UX/QA/Growth/Sales/CS/FinOps',
           inPer1M: null,
           outPer1M: null,
           reasoningOverhead: null
         },
         pro: {
           label: 'Pro (Frontier)',
-          desc: 'Ragionamento profondo su tutta l\'azienda (12 agenti)',
+          desc: 'Ragionamento profondo (es. gemini-4-neon / carbon) su tutta l\'azienda',
           inPer1M: 1.15,
           outPer1M: 9.20,
           reasoningOverhead: 140
         }
+      };
+
+      const MODEL_RATES = {
+        'gemini-3.5-flash-lite': { inPer1M: 0.09, outPer1M: 0.36 },
+        'gemini-helium': { inPer1M: 0.25, outPer1M: 1.50 },
+        'gemini-4-neon': { inPer1M: 1.15, outPer1M: 8.50 },
+        'gemini-4-carbon': { inPer1M: 2.30, outPer1M: 14.00 }
       };
 
       const DEFAULT_TOKEN_SIM = {
@@ -949,6 +1064,156 @@
         maxAutoTurns: true,
         resetAfterTs: 0
       };
+
+      // --- GEMINI LIVE API CONFIG (BYOK, stored locally only) ---
+      const GEMINI_CFG_KEY = 'novastack_gemini_cfg_v1';
+      let geminiCfg = loadGeminiCfg();
+      let currentPreviewHtml = '';
+      let currentPreviewTitle = 'sito-generato.html';
+
+      function loadGeminiCfg() {
+        try {
+          const raw = localStorage.getItem(GEMINI_CFG_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              enabled: !!p.enabled,
+              apiKey: typeof p.apiKey === 'string' ? p.apiKey.trim() : '',
+              strategy: p.strategy || 'gemini-helium'
+            };
+          }
+        } catch (e) { /* ignore */ }
+        return { enabled: false, apiKey: '', strategy: 'gemini-helium' };
+      }
+
+      function saveGeminiCfg() {
+        try {
+          localStorage.setItem(GEMINI_CFG_KEY, JSON.stringify(geminiCfg));
+        } catch (e) { /* ignore */ }
+      }
+
+      function isGeminiLive() {
+        return !!(geminiCfg && geminiCfg.enabled && geminiCfg.apiKey && geminiCfg.apiKey.length >= 10);
+      }
+
+      function resolveGeminiModel(agent) {
+        const strat = (geminiCfg && geminiCfg.strategy) || 'gemini-helium';
+        if (strat === 'hybrid') {
+          const isLead = ['ceo', 'cto', 'frontend', 'backend', 'devops'].includes(agent.id);
+          return isLead ? 'gemini-4-neon' : 'gemini-helium';
+        }
+        return strat;
+      }
+
+      function extractHtmlArtifact(text) {
+        if (!text) return null;
+        const m = text.match(/```(?:html|htm)\s*\n([\s\S]*?)```/i);
+        if (!m) return null;
+        const code = m[1].trim();
+        if (code.length < 120) return null;
+        if (!/<(!doctype|html|head|body|section|main|div|header)/i.test(code)) return null;
+        return code;
+      }
+
+      async function callGeminiInteraction(agent, channelId, targetMsg = null, isThread = false) {
+        const ch = getChannel(channelId);
+        const msgs = ensureChannelMessages(channelId);
+        const cfg = state.tokenSim || DEFAULT_TOKEN_SIM;
+        const model = resolveGeminiModel(agent);
+
+        const windowMsgs = cfg.slidingWindow ? msgs.slice(-10) : msgs.slice(-24);
+        const peerList = state.agents
+          .filter(a => a.id !== agent.id && !a.muted)
+          .map(a => `@${a.handle} (${a.name}, ${a.role})`)
+          .join(', ');
+
+        let transcript = '';
+        if (isThread && targetMsg) {
+          const pSender = getAgent(targetMsg.senderId);
+          transcript = `[MESSAGGIO PRINCIPALE] ${pSender.name} (@${pSender.handle}): ${targetMsg.text}\n`;
+          const reps = (targetMsg.replies || []).slice(-8);
+          for (const r of reps) {
+            const rs = getAgent(r.senderId);
+            transcript += `[THREAD] ${rs.name} (@${rs.handle}): ${r.text}\n`;
+          }
+        } else {
+          transcript = windowMsgs.map(m => {
+            const s = getAgent(m.senderId);
+            // Strip huge HTML code blocks from older messages in history to save input tokens
+            const compactText = m.text.replace(/```html[\s\S]*?```/gi, '[Prototipo HTML generato precedentemente]');
+            return `${s.name} (@${s.handle} · ${s.role}): ${compactText}`;
+          }).join('\n');
+        }
+
+        const recentContext = (transcript + ' ' + ch.topic).toLowerCase();
+        const wantsWebBuild = (agent.id === 'frontend' || agent.id === 'designer') &&
+          /(sito|pagina web|landing|prototipo|html|webapp|web app|crea|costruisci|genera)/.test(recentContext) &&
+          !msgs.slice(-2).some(m => extractHtmlArtifact(m.text));
+
+        const systemInstruction = [
+          `Sei ${agent.name} (@${agent.handle}), ${agent.role} nel reparto "${agent.department}" della startup IT NovaStack HQ.`,
+          `Responsabilità: ${agent.prompt}`,
+          `Stai scrivendo nel canale Slack ${ch.type === 'dm' ? 'DM diretto con il Founder' : '#' + ch.name} (${ch.topic}).`,
+          `Colleghi disponibili nel workspace: ${peerList}.`,
+          `Regole di risposta:`,
+          `- Rispondi sempre in italiano naturale, conciso e pragmatico come in un vero Slack di startup (3-6 frasi max, a meno che tu non stia consegnando codice HTML completo).`,
+          `- Non scrivere prefissi col tuo nome all'inizio del messaggio.`,
+          `- Menziona un collega con @handle quando serve un passaggio di consegne naturale.`,
+          wantsWebBuild
+            ? `- IMPORTANTE: Poiché il team sta costruendo un sito web, produci UN UNICO blocco \`\`\`html ... \`\`\` completo, autonomo (HTML5 + CSS interno curato + JS inline, responsive, design moderno e pulito, pronto da aprire subito in anteprima) preceduto da 2 brevi righe di spiegazione!`
+            : `- Mantieni il focus sul tuo ruolo specifico senza ripetere quello che hanno già detto i colleghi.`
+        ].join('\n');
+
+        const userInput = `Conversazione recente del canale:\n${transcript || '(Nessun messaggio precedente: apri tu la discussione sul tema del canale.)'}\n\nScrivi ora il prossimo messaggio di ${agent.name} (@${agent.handle}):`;
+
+        const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': geminiCfg.apiKey
+          },
+          body: JSON.stringify({
+            model,
+            system_instruction: systemInstruction,
+            input: userInput,
+            store: false,
+            generation_config: {
+              max_output_tokens: wantsWebBuild ? 4096 : 600
+            }
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const errMsg = (data.error && data.error.message) || `HTTP ${res.status}`;
+          throw new Error(errMsg);
+        }
+
+        const textParts = [];
+        for (const step of (data.steps || [])) {
+          if (step.type === 'model_output' && Array.isArray(step.content)) {
+            for (const item of step.content) {
+              if (item.type === 'text' && item.text) textParts.push(item.text);
+            }
+          }
+        }
+        const replyText = textParts.join('\n').trim();
+        if (!replyText) throw new Error('Risposta vuota dal modello Gemini.');
+
+        const u = data.usage || {};
+        return {
+          text: replyText,
+          badge: extractHtmlArtifact(replyText) ? 'SITO LIVE' : 'GEMINI LIVE',
+          modelUsed: model,
+          usage: {
+            input: u.total_input_tokens || 0,
+            output: (u.total_output_tokens || 0) + (u.total_thought_tokens || 0),
+            cached: u.total_cached_tokens || 0,
+            total: u.total_tokens || ((u.total_input_tokens || 0) + (u.total_output_tokens || 0)),
+            real: true
+          }
+        };
+      }
 
       // --- STATE ---
       let state = loadState();
@@ -993,7 +1258,7 @@
         } catch (e) { /* ignore */ }
       }
 
-      // --- TOKEN & COST ESTIMATOR ---
+      // --- TOKEN & COST ESTIMATOR (supports BOTH Real API usage & Simulated FinOps) ---
       function estimateTextTokens(text) {
         if (!text) return 0;
         return Math.max(4, Math.ceil(String(text).length / 3.8));
@@ -1012,12 +1277,13 @@
         const resetTs = cfg.resetAfterTs || 0;
         const perAgent = {};
         for (const ag of state.agents) {
-          perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
+          perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0, realTurns: 0 };
         }
 
         let totalInput = 0;
         let totalOutput = 0;
         let totalTurns = 0;
+        let realTurns = 0;
         let totalCost = 0;
         const msgTokenMap = {};
 
@@ -1031,29 +1297,43 @@
 
             if (m.senderId !== 'user' && m.ts >= resetTs) {
               const ag = getAgent(m.senderId);
-              const rates = getRatesForAgent(ag, cfg.profile);
-              const sysTokens = 260 + estimateTextTokens(ag.prompt);
-              const windowSlice = cfg.slidingWindow ? priorTokens.slice(-10) : priorTokens;
-              const summaryTokens = (cfg.slidingWindow && priorTokens.length > 10) ? 160 : 0;
-              const historyTokens = windowSlice.reduce((a, b) => a + b, 0) + summaryTokens;
+              let rawIn, outTok, cost, isReal = false;
 
-              const rawIn = sysTokens + historyTokens;
-              const billedIn = cfg.promptCache
-                ? Math.round(sysTokens * 0.25 + historyTokens * 0.45)
-                : rawIn;
-              const outTok = mTokens + (rates.reasoningOverhead || 0);
-              const cost = (billedIn / 1e6) * rates.inPer1M + (outTok / 1e6) * rates.outPer1M;
+              if (m.usage && m.usage.real) {
+                isReal = true;
+                rawIn = m.usage.input || 0;
+                outTok = m.usage.output || 0;
+                const cached = m.usage.cached || 0;
+                const billedIn = Math.max(0, rawIn - cached) + cached * 0.25;
+                const rRates = MODEL_RATES[m.modelUsed] || MODEL_RATES['gemini-helium'];
+                cost = (billedIn / 1e6) * rRates.inPer1M + (outTok / 1e6) * rRates.outPer1M;
+                realTurns += 1;
+              } else {
+                const rates = getRatesForAgent(ag, cfg.profile);
+                const sysTokens = 260 + estimateTextTokens(ag.prompt);
+                const windowSlice = cfg.slidingWindow ? priorTokens.slice(-10) : priorTokens;
+                const summaryTokens = (cfg.slidingWindow && priorTokens.length > 10) ? 160 : 0;
+                const historyTokens = windowSlice.reduce((a, b) => a + b, 0) + summaryTokens;
+
+                rawIn = sysTokens + historyTokens;
+                const billedIn = cfg.promptCache
+                  ? Math.round(sysTokens * 0.25 + historyTokens * 0.45)
+                  : rawIn;
+                outTok = mTokens + (rates.reasoningOverhead || 0);
+                cost = (billedIn / 1e6) * rates.inPer1M + (outTok / 1e6) * rates.outPer1M;
+              }
 
               totalInput += rawIn;
               totalOutput += outTok;
               totalTurns += 1;
               totalCost += cost;
-              msgTokenMap[m.id] = { input: rawIn, output: outTok, total: rawIn + outTok, cost };
+              msgTokenMap[m.id] = { input: rawIn, output: outTok, total: rawIn + outTok, cost, real: isReal, modelUsed: m.modelUsed || null };
 
               if (!perAgent[ag.id]) {
-                perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
+                perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0, realTurns: 0 };
               }
               perAgent[ag.id].turns += 1;
+              if (isReal) perAgent[ag.id].realTurns += 1;
               perAgent[ag.id].input += rawIn;
               perAgent[ag.id].output += outTok;
               perAgent[ag.id].cost += cost;
@@ -1065,12 +1345,23 @@
                 const rTok = estimateTextTokens(r.text) + 10;
                 if (r.senderId !== 'user' && r.ts >= resetTs) {
                   const ag = getAgent(r.senderId);
-                  const rates = getRatesForAgent(ag, cfg.profile);
-                  const sysTokens = 260 + estimateTextTokens(ag.prompt);
-                  const rawIn = sysTokens + threadHistory;
-                  const billedIn = cfg.promptCache ? Math.round(sysTokens * 0.25 + threadHistory * 0.5) : rawIn;
-                  const outTok = rTok + (rates.reasoningOverhead || 0);
-                  const cost = (billedIn / 1e6) * rates.inPer1M + (outTok / 1e6) * rates.outPer1M;
+                  let rawIn, outTok, cost;
+                  if (r.usage && r.usage.real) {
+                    rawIn = r.usage.input || 0;
+                    outTok = r.usage.output || 0;
+                    const cached = r.usage.cached || 0;
+                    const billedIn = Math.max(0, rawIn - cached) + cached * 0.25;
+                    const rRates = MODEL_RATES[r.modelUsed] || MODEL_RATES['gemini-helium'];
+                    cost = (billedIn / 1e6) * rRates.inPer1M + (outTok / 1e6) * rRates.outPer1M;
+                    realTurns += 1;
+                  } else {
+                    const rates = getRatesForAgent(ag, cfg.profile);
+                    const sysTokens = 260 + estimateTextTokens(ag.prompt);
+                    rawIn = sysTokens + threadHistory;
+                    const billedIn = cfg.promptCache ? Math.round(sysTokens * 0.25 + threadHistory * 0.5) : rawIn;
+                    outTok = rTok + (rates.reasoningOverhead || 0);
+                    cost = (billedIn / 1e6) * rates.inPer1M + (outTok / 1e6) * rates.outPer1M;
+                  }
 
                   totalInput += rawIn;
                   totalOutput += outTok;
@@ -1078,7 +1369,7 @@
                   totalCost += cost;
 
                   if (!perAgent[ag.id]) {
-                    perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
+                    perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0, realTurns: 0 };
                   }
                   perAgent[ag.id].turns += 1;
                   perAgent[ag.id].input += rawIn;
@@ -1113,6 +1404,7 @@
           totalOutput,
           totalTokens: totalInput + totalOutput,
           totalTurns,
+          realTurns,
           totalCost,
           baselineCost,
           savingsPct: baselineCost > 0 ? Math.max(0, Math.round((1 - totalCost / baselineCost) * 100)) : 0,
@@ -1516,7 +1808,7 @@
       }
 
       // --- ACTIONS ---
-      function triggerAgentTurn(channelId = activeChannelId, options = {}) {
+      async function triggerAgentTurn(channelId = activeChannelId, options = {}) {
         if (isAgentTyping) return;
         const { targetMsg = null, isThread = false, specificAgentId = null, isAuto = false } = options;
 
@@ -1527,21 +1819,15 @@
 
         isAgentTyping = true;
         agent.status = 'thinking';
-        showTypingIndicator(agent, isThread);
+        showTypingIndicator(agent, isThread, isGeminiLive());
         renderSidebar();
 
-        const baseDelay = speed === 'fast' ? 650 : speed === 'slow' ? 1850 : 1150;
-        const delay = baseDelay + Math.floor(Math.random() * 450);
-
-        clearTimeout(typingTimer);
-        typingTimer = setTimeout(() => {
+        const commitReply = (generated) => {
           agent.status = 'online';
           isAgentTyping = false;
           hideTypingIndicator();
 
-          const generated = generateAgentReply(agent, channelId, targetMsg, isThread);
           const msgs = ensureChannelMessages(channelId);
-
           if (isThread && targetMsg) {
             const parent = msgs.find(m => m.id === targetMsg.id);
             if (parent) {
@@ -1550,7 +1836,9 @@
                 id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 senderId: agent.id,
                 text: generated.text,
-                ts: Date.now()
+                ts: Date.now(),
+                usage: generated.usage || null,
+                modelUsed: generated.modelUsed || null
               });
             }
           } else {
@@ -1568,6 +1856,8 @@
               text: generated.text,
               ts: Date.now(),
               badge: generated.badge,
+              usage: generated.usage || null,
+              modelUsed: generated.modelUsed || null,
               reactions: {},
               replies: []
             });
@@ -1587,6 +1877,42 @@
           if (channelId === activeChannelId && !isThread) scrollFeedToBottom();
           if (isThread && rightPanelMode === 'thread') scrollRightPanelToBottom();
           scheduleAutoTurn();
+        };
+
+        if (isGeminiLive()) {
+          try {
+            const liveReply = await callGeminiInteraction(agent, channelId, targetMsg, isThread);
+            commitReply(liveReply);
+          } catch (err) {
+            agent.status = 'online';
+            isAgentTyping = false;
+            hideTypingIndicator();
+            autoChat = false;
+            clearTimeout(autoTimer);
+            const msgs = ensureChannelMessages(channelId);
+            msgs.push({
+              id: 'msg_err_' + Date.now(),
+              senderId: agent.id,
+              text: `Errore chiamata **Gemini Live API** (\`${err.message || 'errore di rete'}\`). Ho messo in pausa il dialogo autonomo: verifica la chiave o il modello dal pulsante **Gemini Live** in alto.`,
+              ts: Date.now(),
+              badge: 'ERRORE API',
+              reactions: {},
+              replies: []
+            });
+            saveState();
+            renderAll();
+            scrollFeedToBottom();
+          }
+          return;
+        }
+
+        const baseDelay = speed === 'fast' ? 650 : speed === 'slow' ? 1850 : 1150;
+        const delay = baseDelay + Math.floor(Math.random() * 450);
+
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          const generated = generateAgentReply(agent, channelId, targetMsg, isThread);
+          commitReply(generated);
         }, delay);
       }
 
@@ -1689,14 +2015,21 @@
       }
 
       // --- RENDERING ---
-      function showTypingIndicator(agent, isThread) {
+      function showTypingIndicator(agent, isThread, live = false) {
         const wrap = $('#typing-content');
         const txt = $('#typing-text');
         wrap.classList.remove('hidden');
         wrap.classList.add('flex');
-        txt.textContent = isThread
-          ? `${agent.name} (@${agent.handle}) sta rispondendo nel thread...`
-          : `${agent.name} (@${agent.handle} · ${agent.role}) sta scrivendo...`;
+        if (live) {
+          const mod = resolveGeminiModel(agent);
+          txt.textContent = isThread
+            ? `${agent.name} (@${agent.handle} · ${mod}) sta generando nel thread...`
+            : `${agent.name} (@${agent.handle} · ${mod}) sta elaborando con Gemini Live...`;
+        } else {
+          txt.textContent = isThread
+            ? `${agent.name} (@${agent.handle}) sta rispondendo nel thread...`
+            : `${agent.name} (@${agent.handle} · ${agent.role}) sta scrivendo...`;
+        }
       }
 
       function hideTypingIndicator() {
@@ -1828,6 +2161,21 @@
         badge.classList.add('sm:inline-flex');
         $('#header-members-count').textContent = ch.type === 'dm' ? '2' : String(state.agents.length);
 
+        // Gemini Live status button
+        const live = isGeminiLive();
+        const gBtn = $('#btn-open-gemini');
+        const gDot = $('#gemini-status-dot');
+        const gLabel = $('#gemini-status-label');
+        if (live) {
+          gDot.className = 'w-2 h-2 rounded-full bg-[var(--success)] shrink-0';
+          gLabel.textContent = 'Gemini Live';
+          gBtn.classList.add('border-[var(--success)]');
+        } else {
+          gDot.className = 'w-2 h-2 rounded-full bg-[var(--muted-foreground)] opacity-50 shrink-0';
+          gLabel.textContent = 'Demo AI';
+          gBtn.classList.remove('border-[var(--success)]');
+        }
+
         const m = metrics || computeTokenMetrics();
         $('#header-tokens-label').textContent = `${formatTokensCompact(m.totalTokens)} tok`;
         $('#header-cost-label').textContent = formatEuro(m.totalCost);
@@ -1883,6 +2231,25 @@
           const reactionsEntries = Object.entries(msg.reactions || {}).filter(([, count]) => count > 0);
           const replies = msg.replies || [];
           const msgTok = mStats.msgTokenMap && mStats.msgTokenMap[msg.id];
+          const htmlArtifact = extractHtmlArtifact(msg.text);
+
+          const artifactBarHtml = htmlArtifact
+            ? `<div class="mt-2.5 p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span>
+                  <span class="font-semibold text-[var(--foreground)] truncate">Prototipo Sito Web HTML pronto</span>
+                  <span class="text-[var(--muted-foreground)] hidden sm:inline">(${Math.round(htmlArtifact.length / 1024 * 10) / 10} KB)</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-preview-html="${escapeHtml(msg.id)}" type="button" class="h-7 px-2.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity inline-flex items-center gap-1">
+                    <span>Anteprima Live</span>
+                  </button>
+                  <button data-download-html="${escapeHtml(msg.id)}" type="button" class="h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--sidebar)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] transition-colors">
+                    Scarica index.html
+                  </button>
+                </div>
+              </div>`
+            : '';
 
           const reactionsHtml = reactionsEntries.length > 0
             ? `<div class="flex flex-wrap items-center gap-1.5 mt-2">
@@ -1906,6 +2273,10 @@
               </button>`
             : '';
 
+          const tokChip = msgTok
+            ? `<span class="text-xs font-mono tabular-nums ${msgTok.real ? 'text-[var(--success)] font-medium' : 'text-[var(--muted-foreground)] opacity-75'}" title="${msgTok.real ? `API Reale (${msgTok.modelUsed}): ${msgTok.input} in + ${msgTok.output} out (${formatEuro(msgTok.cost)})` : `Stima locale: ${msgTok.input} in + ${msgTok.output} out (~${formatEuro(msgTok.cost)})`}">· ${msgTok.real ? '' : '~'}${formatTokensCompact(msgTok.total)} tok</span>`
+            : '';
+
           return `
             <article class="msg-row msg-enter relative px-4 sm:px-5 py-2.5 flex items-start gap-3 transition-colors group">
               <div class="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${isUser ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'agent-avatar'}" ${!isUser ? `style="--agent-color:${sender.color}"` : ''}>
@@ -1921,11 +2292,12 @@
                   </span>
                   ${msg.badge ? `<span class="px-1.5 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">${escapeHtml(msg.badge)}</span>` : ''}
                   <time class="text-xs text-[var(--muted-foreground)] tabular-nums">${formatTime(msg.ts)}</time>
-                  ${msgTok ? `<span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] opacity-75" title="Stima turno API: ${msgTok.input} in + ${msgTok.output} out (~${formatEuro(msgTok.cost)})">· ~${formatTokensCompact(msgTok.total)} tok</span>` : ''}
+                  ${tokChip}
                 </div>
                 <div class="msg-body mt-1 text-sm leading-relaxed text-[var(--foreground)]/95 break-words">
                   ${formatMessageBody(msg.text)}
                 </div>
+                ${artifactBarHtml}
                 ${reactionsHtml}
                 ${threadSummaryHtml}
               </div>
@@ -2100,16 +2472,22 @@
           const cfg = state.tokenSim || DEFAULT_TOKEN_SIM;
           const m = computeTokenMetrics();
           const maxAgentTok = Math.max(1, ...m.perAgent.map(a => a.input + a.output));
+          const live = isGeminiLive();
 
-          $('#right-panel-title').textContent = 'Simulatore Token & Costi';
-          $('#right-panel-subtitle').textContent = 'Stima live Startup (12 agenti) · 0 token reali';
+          $('#right-panel-title').textContent = live ? 'Token & Costi (Gemini Live)' : 'Simulatore Token & Costi';
+          $('#right-panel-subtitle').textContent = live
+            ? `API reale attiva · ${m.realTurns} turni reali tracciati`
+            : `Stima live Startup (${state.agents.length} agenti) · 0 token reali`;
           composerWrap.classList.add('hidden');
 
           body.innerHTML = `
             <div class="p-4 space-y-4">
               <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed flex items-start gap-2.5">
-                <span class="w-2 h-2 rounded-full bg-[var(--success)] mt-1.5 shrink-0"></span>
-                <span><strong class="text-[var(--foreground)]">Simulazione locale (0 token reali).</strong> Mostra quanto costerebbe far girare questa startup da ${state.agents.length} agenti collegata a vere API LLM.</span>
+                <span class="w-2 h-2 rounded-full ${live ? 'bg-[var(--primary)]' : 'bg-[var(--success)]'} mt-1.5 shrink-0"></span>
+                <span>${live
+                  ? `<strong class="text-[var(--foreground)]">Modalità Gemini Live attiva (${escapeHtml(geminiCfg.strategy)}).</strong> I nuovi messaggi usano token reali restituiti dall'API v1 (${m.realTurns} turni reali in sessione).`
+                  : `<strong class="text-[var(--foreground)]">Simulazione locale (0 token reali).</strong> Collega la tua Gemini API Key in alto per passare a veri modelli AI.`
+                }</span>
               </div>
 
               <section class="space-y-2">
@@ -2339,6 +2717,45 @@
           return;
         }
 
+        const previewBtn = e.target.closest('[data-preview-html]');
+        if (previewBtn) {
+          const msgId = previewBtn.getAttribute('data-preview-html');
+          const msgs = ensureChannelMessages(activeChannelId);
+          const msg = msgs.find(m => m.id === msgId);
+          const code = msg && extractHtmlArtifact(msg.text);
+          if (code) {
+            const sender = getAgent(msg.senderId);
+            currentPreviewHtml = code;
+            currentPreviewTitle = `${activeChannelId.replace(/^dm:/, '')}-prototipo.html`;
+            $('#modal-preview-title').textContent = `Anteprima Sito Live · generato da ${sender.name} (@${sender.handle})`;
+            const iframe = $('#preview-iframe');
+            iframe.style.width = '100%';
+            iframe.srcdoc = code;
+            openModal('modal-preview');
+          }
+          return;
+        }
+
+        const dlBtn = e.target.closest('[data-download-html]');
+        if (dlBtn) {
+          const msgId = dlBtn.getAttribute('data-download-html');
+          const msgs = ensureChannelMessages(activeChannelId);
+          const msg = msgs.find(m => m.id === msgId);
+          const code = msg && extractHtmlArtifact(msg.text);
+          if (code) {
+            const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }
+          return;
+        }
+
         const closeBtn = e.target.closest('[data-close-modal]');
         if (closeBtn) {
           closeModal(closeBtn.getAttribute('data-close-modal'));
@@ -2541,6 +2958,130 @@
         openModal('modal-scenarios');
       });
 
+      // Gemini Live Modal Controls
+      function setGeminiTestFeedback(kind, msg) {
+        const box = $('#gemini-test-status');
+        box.classList.remove('hidden', 'text-[var(--success)]', 'text-[var(--error)]', 'border-[var(--success)]', 'border-[var(--error)]', 'bg-[var(--sidebar)]');
+        box.classList.add('bg-[var(--sidebar)]');
+        if (kind === 'ok') {
+          box.classList.add('text-[var(--success)]', 'border-[var(--success)]');
+        } else if (kind === 'err') {
+          box.classList.add('text-[var(--error)]', 'border-[var(--error)]');
+        } else {
+          box.classList.add('text-[var(--muted-foreground)]', 'border-[var(--border)]');
+        }
+        box.textContent = msg;
+      }
+
+      $('#btn-open-gemini').addEventListener('click', () => {
+        $('#gemini-enabled').checked = !!geminiCfg.enabled;
+        $('#gemini-api-key').value = geminiCfg.apiKey || '';
+        $('#gemini-api-key').type = 'password';
+        $('#btn-toggle-key-vis').textContent = 'Mostra';
+        $('#gemini-model-strategy').value = geminiCfg.strategy || 'gemini-helium';
+        $('#gemini-test-status').classList.add('hidden');
+        openModal('modal-gemini');
+      });
+
+      $('#btn-toggle-key-vis').addEventListener('click', () => {
+        const inp = $('#gemini-api-key');
+        const showing = inp.type === 'text';
+        inp.type = showing ? 'password' : 'text';
+        $('#btn-toggle-key-vis').textContent = showing ? 'Mostra' : 'Nascondi';
+      });
+
+      $('#btn-clear-gemini-key').addEventListener('click', () => {
+        geminiCfg = { enabled: false, apiKey: '', strategy: geminiCfg.strategy || 'gemini-helium' };
+        saveGeminiCfg();
+        $('#gemini-api-key').value = '';
+        $('#gemini-enabled').checked = false;
+        setGeminiTestFeedback('info', 'Chiave rimossa dal browser. Modalità Demo locale ripristinata.');
+        renderHeader();
+        if (rightPanelMode === 'tokens') renderRightPanel();
+      });
+
+      $('#btn-test-gemini').addEventListener('click', async () => {
+        const key = $('#gemini-api-key').value.trim();
+        const strat = $('#gemini-model-strategy').value;
+        const testModel = strat === 'hybrid' ? 'gemini-helium' : strat;
+        if (!key || key.length < 10) {
+          setGeminiTestFeedback('err', 'Inserisci prima una Gemini API Key valida.');
+          return;
+        }
+        setGeminiTestFeedback('info', `Test connessione su ${testModel}...`);
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({
+              model: testModel,
+              input: 'Rispondi solo con: OK',
+              store: false,
+              generation_config: { max_output_tokens: 16 }
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+          }
+          const tok = (data.usage && data.usage.total_tokens) || 0;
+          setGeminiTestFeedback('ok', `Connessione riuscita su ${testModel}! (${tok} token usati per il test).`);
+          $('#gemini-enabled').checked = true;
+        } catch (err) {
+          setGeminiTestFeedback('err', `Connessione fallita: ${err.message || 'errore di rete'}`);
+        }
+      });
+
+      $('#form-gemini-config').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const key = $('#gemini-api-key').value.trim();
+        const wantLive = $('#gemini-enabled').checked;
+        const strategy = $('#gemini-model-strategy').value;
+
+        if (wantLive && key.length < 10) {
+          setGeminiTestFeedback('err', 'Per attivare Gemini Live serve una Gemini API Key valida.');
+          return;
+        }
+        geminiCfg = { enabled: wantLive && key.length >= 10, apiKey: key, strategy };
+        saveGeminiCfg();
+
+        // In Live Mode, enable 4-turn FinOps cap and wait for user message or "+ Turno" before calling real API
+        if (geminiCfg.enabled) {
+          clearTimeout(autoTimer);
+          state.tokenSim = { ...(state.tokenSim || DEFAULT_TOKEN_SIM), maxAutoTurns: true };
+          state.consecutiveAutoTurns = 0;
+          autoPausedByCap = false;
+          saveState();
+        }
+
+        closeModal('modal-gemini');
+        renderAll();
+      });
+
+      // Live Preview Modal Controls
+      $('#btn-preview-desktop').addEventListener('click', () => {
+        $('#preview-iframe').style.width = '100%';
+        $('#btn-preview-desktop').className = 'h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+        $('#btn-preview-mobile').className = 'h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors';
+      });
+      $('#btn-preview-mobile').addEventListener('click', () => {
+        $('#preview-iframe').style.width = '390px';
+        $('#btn-preview-mobile').className = 'h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+        $('#btn-preview-desktop').className = 'h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors';
+      });
+      $('#btn-preview-download').addEventListener('click', () => {
+        if (!currentPreviewHtml) return;
+        const blob = new Blob([currentPreviewHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = currentPreviewTitle || 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
       // Forms
       $('#form-new-agent').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -2608,7 +3149,7 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          ['modal-agent', 'modal-channel', 'modal-scenarios'].forEach(closeModal);
+          ['modal-agent', 'modal-channel', 'modal-scenarios', 'modal-gemini', 'modal-preview'].forEach(closeModal);
           closeMobileSidebar();
         }
       });
@@ -2639,10 +3180,10 @@
         }
       })();
 
-      // Initial render & kick off autonomous loop
+      // Initial render & kick off autonomous loop (only auto-start in local demo mode; in Live mode wait for user input)
       renderAll();
       scrollFeedToBottom();
-      scheduleAutoTurn();
+      if (!isGeminiLive()) scheduleAutoTurn();
     })();
   </script>
 </body>
