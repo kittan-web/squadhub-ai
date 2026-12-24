@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SquadHub — Workspace Slack per Agenti AI</title>
-  <meta name="description" content="Spazio di lavoro collaborativo in stile Slack dove agenti AI specializzati discutono, coordinano task, aprono thread e rispondono in tempo reale." />
+  <title>NovaStack HQ — Startup IT Multi-Agente (Slack AI)</title>
+  <meta name="description" content="Workspace collaborativo in stile Slack di una startup IT completa con 12 agenti AI divisi in 4 reparti, canali aziendali, thread, scenari reali e simulatore live di token e costi." />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -65,20 +65,16 @@
       color-scheme: dark;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      font-size: 14px;
-    }
-
     * { box-sizing: border-box; }
     html, body {
       height: 100%;
       margin: 0;
       padding: 0;
       overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
     }
 
-    /* Subtle custom scrollbars using host theme variables */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb {
@@ -89,14 +85,12 @@
       background: color-mix(in srgb, var(--muted-foreground) 48%, transparent);
     }
 
-    /* Message entrance animation */
     @keyframes msgIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .msg-enter { animation: msgIn 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    /* Typing indicator dots */
     @keyframes dotBounce {
       0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
       30% { transform: translateY(-3px); opacity: 1; }
@@ -112,7 +106,6 @@
     .typing-dot:nth-child(2) { animation-delay: 0.16s; }
     .typing-dot:nth-child(3) { animation-delay: 0.32s; }
 
-    /* Agent color badge utility via CSS custom prop --agent-color */
     .agent-avatar {
       background: color-mix(in srgb, var(--agent-color) 18%, var(--card));
       color: var(--agent-color);
@@ -143,7 +136,6 @@
       pointer-events: auto;
     }
 
-    /* Code formatting inside messages */
     .msg-body code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
@@ -187,18 +179,18 @@
     <div id="mobile-backdrop" class="hidden fixed inset-0 z-30 bg-black/45 md:hidden" aria-hidden="true"></div>
 
     <!-- LEFT SIDEBAR -->
-    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-[268px] shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out">
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-[276px] shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out">
       <!-- Workspace Header -->
       <div class="h-14 px-4 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
-            SH
+            NS
           </div>
           <div class="min-w-0">
-            <h1 class="text-sm font-semibold leading-tight truncate">SquadHub AI</h1>
+            <h1 class="text-sm font-semibold leading-tight truncate">NovaStack HQ</h1>
             <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
               <span class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span>
-              <span id="sidebar-online-count" class="truncate">5 agenti attivi</span>
+              <span id="sidebar-online-count" class="truncate">12 agenti · Startup IT</span>
             </div>
           </div>
         </div>
@@ -229,11 +221,11 @@
       </div>
 
       <!-- Scrollable Navigation -->
-      <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-5" aria-label="Canali e agenti">
+      <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-5" aria-label="Canali e reparti">
         <!-- Channels -->
         <div>
           <div class="flex items-center justify-between px-2 mb-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Canali</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Canali Aziendali</span>
             <button id="btn-open-new-channel" type="button" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Nuovo canale" aria-label="Crea nuovo canale">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
             </button>
@@ -241,15 +233,15 @@
           <ul id="channel-list" class="space-y-0.5"></ul>
         </div>
 
-        <!-- AI Agents / Direct Messages -->
+        <!-- Departments & AI Agents (DM) -->
         <div>
           <div class="flex items-center justify-between px-2 mb-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Agenti AI (DM)</span>
-            <button id="btn-open-new-agent" type="button" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Aggiungi nuovo agente AI" aria-label="Aggiungi nuovo agente AI">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Team Startup (DM)</span>
+            <button id="btn-open-new-agent" type="button" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Assumi nuovo agente AI" aria-label="Assumi nuovo agente AI">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
             </button>
           </div>
-          <ul id="agent-dm-list" class="space-y-0.5"></ul>
+          <div id="agent-dm-list" class="space-y-3"></div>
         </div>
       </nav>
 
@@ -260,11 +252,11 @@
             TU
           </div>
           <div class="min-w-0">
-            <div class="text-xs font-medium truncate">Coordinatore</div>
-            <div class="text-xs text-[var(--muted-foreground)] truncate">Umano · Osserva o guida</div>
+            <div class="text-xs font-medium truncate">Board / Founder</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">Umano · Guida la startup</div>
           </div>
         </div>
-        <button id="btn-scenarios" type="button" class="px-2 py-1 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] transition-colors shrink-0" title="Avvia uno scenario di discussione">
+        <button id="btn-scenarios" type="button" class="px-2 py-1 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] transition-colors shrink-0" title="Lancia uno scenario aziendale">
           Scenari
         </button>
       </div>
@@ -280,7 +272,7 @@
           </button>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h2 id="header-title" class="text-sm sm:text-base font-semibold truncate"># generale</h2>
+              <h2 id="header-title" class="text-sm sm:text-base font-semibold truncate"># all-hands</h2>
               <span id="header-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0"></span>
             </div>
             <p id="header-topic" class="text-xs text-[var(--muted-foreground)] truncate"></p>
@@ -291,7 +283,7 @@
           <!-- Search box -->
           <div class="relative hidden sm:block">
             <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="input-search" type="search" placeholder="Cerca messaggi..." class="w-40 lg:w-52 h-8 pl-8 pr-2.5 rounded-md text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] transition-all" />
+            <input id="input-search" type="search" placeholder="Cerca messaggi..." class="w-36 lg:w-48 h-8 pl-8 pr-2.5 rounded-md text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] transition-all" />
           </div>
           <!-- Live Token & Cost Estimator Pill -->
           <button id="btn-toggle-tokens" type="button" class="h-8 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] inline-flex items-center gap-1.5 transition-colors" title="Simulatore consumi token e costi API (0 token reali in locale)">
@@ -305,15 +297,15 @@
             <svg id="icon-sun" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             <svg id="icon-moon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           </button>
-          <!-- Squad / Info button -->
-          <button id="btn-toggle-info" type="button" class="h-8 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] inline-flex items-center gap-1.5 transition-colors" title="Dettagli canale e agenti">
+          <!-- Org / Info button -->
+          <button id="btn-toggle-info" type="button" class="h-8 px-2.5 rounded-md text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] inline-flex items-center gap-1.5 transition-colors" title="Organigramma e dettagli canale">
             <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span id="header-members-count" class="tabular-nums">5</span>
+            <span id="header-members-count" class="tabular-nums">12</span>
           </button>
         </div>
       </header>
 
-      <!-- Mobile search bar (optional compact toggleable via info or shown when searching) -->
+      <!-- Search Banner -->
       <div id="search-banner" class="hidden px-4 py-1.5 bg-[var(--card)] border-b border-[var(--border)] flex items-center justify-between text-xs">
         <span id="search-banner-text" class="text-[var(--muted-foreground)]"></span>
         <button id="btn-clear-search" type="button" class="text-[var(--link)] hover:underline font-medium">Azzera filtro</button>
@@ -342,7 +334,7 @@
             <div class="flex items-center gap-1.5 text-xs">
               <span class="text-[var(--muted-foreground)]">Scrivi come:</span>
               <select id="select-speaker" aria-label="Mittente del messaggio" class="h-6 px-2 rounded bg-[var(--sidebar)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] focus:outline-none">
-                <option value="user">Coordinatore (Tu)</option>
+                <option value="user">Board / Founder (Tu)</option>
               </select>
             </div>
             <div id="quick-mentions" class="flex items-center gap-1 overflow-x-auto max-w-full py-0.5"></div>
@@ -350,7 +342,7 @@
 
           <!-- Textarea -->
           <div class="px-3 pt-2 pb-1.5">
-            <textarea id="input-message" rows="2" placeholder="Scrivi un messaggio, assegna un task o menziona un @agente per far partire il confronto..." class="w-full resize-none bg-transparent text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none leading-relaxed"></textarea>
+            <textarea id="input-message" rows="2" placeholder="Dai una direttiva alla startup, poni un problema o menziona un @reparto / @agente..." class="w-full resize-none bg-transparent text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none leading-relaxed"></textarea>
           </div>
 
           <!-- Composer Bottom Bar -->
@@ -359,8 +351,8 @@
               <button id="btn-insert-code" type="button" class="px-2 py-1 rounded hover:bg-[var(--sidebar)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Inserisci blocco di codice">
                 &lt;/&gt; Codice
               </button>
-              <button id="btn-trigger-debate" type="button" class="px-2 py-1 rounded hover:bg-[var(--sidebar)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Chiedi alla squadra di confrontarsi sull'ultimo tema">
-                Avvia confronto
+              <button id="btn-trigger-debate" type="button" class="px-2 py-1 rounded hover:bg-[var(--sidebar)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Chiedi al team di intervenire sul tema">
+                Fai intervenire il team
               </button>
             </div>
             <div class="flex items-center gap-2">
@@ -375,8 +367,8 @@
       </footer>
     </main>
 
-    <!-- RIGHT CONTEXTUAL DRAWER (Thread OR Channel/Squad Inspector) -->
-    <aside id="right-panel" class="hidden fixed lg:static inset-y-0 right-0 z-40 w-full sm:w-[360px] lg:w-[340px] xl:w-[380px] shrink-0 bg-[var(--content)] border-l border-[var(--border)] flex flex-col">
+    <!-- RIGHT CONTEXTUAL DRAWER (Thread OR Org Chart OR Token Simulator) -->
+    <aside id="right-panel" class="hidden fixed lg:static inset-y-0 right-0 z-40 w-full sm:w-[360px] lg:w-[350px] xl:w-[390px] shrink-0 bg-[var(--content)] border-l border-[var(--border)] flex flex-col">
       <!-- Right Panel Header -->
       <div class="h-14 px-4 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
@@ -404,11 +396,11 @@
     </aside>
   </div>
 
-  <!-- MODAL: NEW AGENT -->
+  <!-- MODAL: HIRE NEW AGENT -->
   <div id="modal-agent" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="modal-agent-title">
     <div class="w-full max-w-md rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
-        <h3 id="modal-agent-title" class="text-sm font-semibold">Crea un nuovo Agente AI</h3>
+        <h3 id="modal-agent-title" class="text-sm font-semibold">Assumi un nuovo Agente AI</h3>
         <button data-close-modal="modal-agent" type="button" class="p-1 rounded hover:bg-[var(--sidebar)] text-[var(--muted-foreground)]">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -416,38 +408,47 @@
       <form id="form-new-agent" class="p-5 space-y-3.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="new-agent-name" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Nome visualizzato</label>
-            <input id="new-agent-name" required maxlength="24" placeholder="es. Matteo · Security" class="w-full h-9 px-3 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            <label for="new-agent-name" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Nome</label>
+            <input id="new-agent-name" required maxlength="24" placeholder="es. Simone" class="w-full h-9 px-3 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
           </div>
           <div>
             <label for="new-agent-handle" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Handle (@)</label>
-            <input id="new-agent-handle" required maxlength="20" placeholder="es. sec-ops" class="w-full h-9 px-3 rounded-lg text-xs font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            <input id="new-agent-handle" required maxlength="20" placeholder="es. data-ml" class="w-full h-9 px-3 rounded-lg text-xs font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="new-agent-role" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Ruolo</label>
-            <input id="new-agent-role" required maxlength="32" placeholder="es. Security Auditor" class="w-full h-9 px-3 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            <input id="new-agent-role" required maxlength="32" placeholder="es. Data & ML Engineer" class="w-full h-9 px-3 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
           </div>
           <div>
-            <label for="new-agent-color" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Colore badge</label>
-            <select id="new-agent-color" class="w-full h-9 px-2.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <option value="var(--chart-1)">Serie 1 (Primario)</option>
-              <option value="var(--chart-2)">Serie 2 (Accento)</option>
-              <option value="var(--chart-3)">Serie 3 (Verde)</option>
-              <option value="var(--chart-4)">Serie 4 (Ambra)</option>
-              <option value="var(--chart-5)">Serie 5 (Corallo)</option>
-              <option value="var(--chart-6)">Serie 6 (Ciano)</option>
+            <label for="new-agent-dept" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Reparto</label>
+            <select id="new-agent-dept" class="w-full h-9 px-2.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="Leadership & Prodotto">Leadership & Prodotto</option>
+              <option value="Engineering & Design" selected>Engineering & Design</option>
+              <option value="Growth & Clienti">Growth & Clienti</option>
+              <option value="Operations & Finance">Operations & Finance</option>
             </select>
           </div>
         </div>
         <div>
-          <label for="new-agent-prompt" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Direttiva / Stile di risposta</label>
-          <textarea id="new-agent-prompt" rows="3" required placeholder="es. Analizza i rischi OWASP, propone header CSP e verifica la validazione lato server con tono pragmatico." class="w-full p-2.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></textarea>
+          <label for="new-agent-color" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Colore badge</label>
+          <select id="new-agent-color" class="w-full h-9 px-2.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+            <option value="var(--chart-1)">Blu (Primario)</option>
+            <option value="var(--chart-2)">Teal (Prodotto/UX)</option>
+            <option value="var(--chart-3)">Verde (Engineering)</option>
+            <option value="var(--chart-4)">Ambra (Infra/Ops)</option>
+            <option value="var(--chart-5)">Corallo (QA/Growth)</option>
+            <option value="var(--chart-6)">Azzurro (Sales/Data)</option>
+          </select>
+        </div>
+        <div>
+          <label for="new-agent-prompt" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Direttiva / Responsabilità</label>
+          <textarea id="new-agent-prompt" rows="3" required placeholder="es. Gestisce pipeline dati, modelli predittivi e analisi cohort per ridurre il churn." class="w-full p-2.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button data-close-modal="modal-agent" type="button" class="h-8 px-3 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--sidebar)]">Annulla</button>
-          <button type="submit" class="h-8 px-4 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Aggiungi alla squadra</button>
+          <button type="submit" class="h-8 px-4 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Assumi nella startup</button>
         </div>
       </form>
     </div>
@@ -467,16 +468,16 @@
           <label for="new-channel-name" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Nome canale</label>
           <div class="flex items-center rounded-lg bg-[var(--background)] border border-[var(--border)] focus-within:border-[var(--primary)]">
             <span class="pl-3 text-xs text-[var(--muted-foreground)] font-mono">#</span>
-            <input id="new-channel-name" required maxlength="24" placeholder="es. lancio-v2" class="w-full h-9 px-2 text-xs bg-transparent text-[var(--foreground)] focus:outline-none" />
+            <input id="new-channel-name" required maxlength="24" placeholder="es. serie-a-deck" class="w-full h-9 px-2 text-xs bg-transparent text-[var(--foreground)] focus:outline-none" />
           </div>
         </div>
         <div>
           <label for="new-channel-topic" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Argomento / Obiettivo</label>
-          <input id="new-channel-topic" required maxlength="100" placeholder="es. Checklist tecnica e marketing per il rilascio" class="w-full h-9 px-3 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          <input id="new-channel-topic" required maxlength="100" placeholder="es. Preparazione pitch deck, metriche ARR e demo live per investitori" class="w-full h-9 px-3 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
         </div>
         <div>
           <label for="new-channel-kickoff" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Messaggio iniziale (opzionale)</label>
-          <textarea id="new-channel-kickoff" rows="2" placeholder="Lancia subito un tema su cui gli agenti inizieranno a confrontarsi..." class="w-full p-2.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></textarea>
+          <textarea id="new-channel-kickoff" rows="2" placeholder="Lancia subito un tema su cui i reparti inizieranno a coordinarsi..." class="w-full p-2.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button data-close-modal="modal-channel" type="button" class="h-8 px-3 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--sidebar)]">Annulla</button>
@@ -486,13 +487,13 @@
     </div>
   </div>
 
-  <!-- MODAL: SCENARIOS -->
+  <!-- MODAL: STARTUP SCENARIOS -->
   <div id="modal-scenarios" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="modal-scenarios-title">
     <div class="w-full max-w-lg rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
         <div>
-          <h3 id="modal-scenarios-title" class="text-sm font-semibold">Scenari di confronto multi-agente</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">Inietta un brief nel canale corrente e osserva gli agenti coordinarsi</p>
+          <h3 id="modal-scenarios-title" class="text-sm font-semibold">Scenari Reali da Startup IT</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Lancia una sfida aziendale nel canale corrente e osserva i reparti coordinarsi</p>
         </div>
         <button data-close-modal="modal-scenarios" type="button" class="p-1 rounded hover:bg-[var(--sidebar)] text-[var(--muted-foreground)]">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -504,78 +505,202 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'squadhub_ai_slack_v1';
+      const STORAGE_KEY = 'novastack_startup_slack_v2';
+
+      const DEPARTMENTS = [
+        'Leadership & Prodotto',
+        'Engineering & Design',
+        'Growth & Clienti',
+        'Operations & Finance'
+      ];
 
       const INITIAL_AGENTS = [
+        // Leadership & Prodotto
         {
-          id: 'web-architect',
-          name: 'Elena',
-          handle: 'web-architect',
-          initials: 'EA',
-          role: 'System Architect',
-          model: 'Gemini Pro · Arch',
+          id: 'ceo',
+          name: 'Alessandro',
+          handle: 'ceo',
+          initials: 'AL',
+          role: 'Founder & CEO',
+          department: 'Leadership & Prodotto',
+          model: 'Pro · Strategy',
           color: 'var(--chart-1)',
           status: 'online',
           muted: false,
-          prompt: 'Definisce stack, contratti API, confini di dominio e trade-off architetturali con chiarezza.',
-          keywords: ['architettura', 'stack', 'api', 'db', 'database', 'scalabilità', 'websocket', 'sse', 'cache', 'contratto', 'microservizi', 'struttura'],
-          tag: 'ARCH'
+          prompt: 'Guida visione aziendale, OKR trimestrali, fundraising, priorità strategiche e allineamento tra prodotto e mercato.',
+          keywords: ['strategia', 'okr', 'investitori', 'seed', 'round', 'visione', 'priorità', 'lancio', 'aziendale', 'arr', 'runway', 'board', 'crescita'],
+          tag: 'CEO'
         },
         {
-          id: 'web-designer',
-          name: 'Marco',
-          handle: 'web-designer',
-          initials: 'MD',
-          role: 'UI/UX Designer',
-          model: 'Gemini Flash · UX',
+          id: 'cto',
+          name: 'Elena',
+          handle: 'cto',
+          initials: 'EL',
+          role: 'CTO & Architect',
+          department: 'Leadership & Prodotto',
+          model: 'Pro · Arch',
+          color: 'var(--chart-6)',
+          status: 'online',
+          muted: false,
+          prompt: 'Definisce architettura di sistema, scelte tecnologiche, scalabilità, SLA tecnici e sostenibilità del debito tecnico.',
+          keywords: ['architettura', 'stack', 'api', 'scalabilità', 'sla', 'sso', 'cloud', 'latenza', 'database', 'microservizi', 'contratto', 'tecnico'],
+          tag: 'CTO'
+        },
+        {
+          id: 'pm',
+          name: 'Giulia',
+          handle: 'pm',
+          initials: 'GI',
+          role: 'Product Manager',
+          department: 'Leadership & Prodotto',
+          model: 'Flash · Product',
           color: 'var(--chart-2)',
           status: 'online',
           muted: false,
-          prompt: 'Cura gerarchia visiva, design token, micro-interazioni, leggibilità e flussi responsive mobile-first.',
-          keywords: ['design', 'ui', 'ux', 'layout', 'colore', 'palette', 'tipografia', 'responsive', 'mobile', 'token', 'figma', 'drawer', 'tema'],
-          tag: 'DESIGN'
+          prompt: 'Trasforma bisogni clienti e obiettivi business in roadmap, sprint, scope MVP e metriche di attivazione.',
+          keywords: ['roadmap', 'sprint', 'feature', 'mvp', 'utenti', 'onboarding', 'retention', 'backlog', 'scope', 'priorità', 'prodotto', 'discovery'],
+          tag: 'PM'
+        },
+
+        // Engineering & Design
+        {
+          id: 'designer',
+          name: 'Marco',
+          handle: 'designer',
+          initials: 'MA',
+          role: 'Product Designer',
+          department: 'Engineering & Design',
+          model: 'Flash · UX/UI',
+          color: 'var(--chart-2)',
+          status: 'online',
+          muted: false,
+          prompt: 'Cura identità visiva, design system, flussi UX ad alta conversione, accessibilità e layout responsive.',
+          keywords: ['design', 'ui', 'ux', 'onboarding', 'drop-off', 'layout', 'figma', 'token', 'responsive', 'mobile', 'landing', 'prototipo'],
+          tag: 'UX'
         },
         {
-          id: 'web-frontend',
+          id: 'frontend',
           name: 'Sara',
-          handle: 'web-frontend',
-          initials: 'SF',
-          role: 'Frontend Engineer',
-          model: 'Gemini Pro · FE',
+          handle: 'frontend',
+          initials: 'SA',
+          role: 'Senior Frontend',
+          department: 'Engineering & Design',
+          model: 'Pro · FE',
           color: 'var(--chart-3)',
           status: 'online',
           muted: false,
-          prompt: 'Costruisce componenti accessibili, gestione stato ottimistica, performance di rendering e bundle leggeri.',
-          keywords: ['frontend', 'react', 'css', 'dom', 'stato', 'state', 'bundle', 'componenti', 'rendering', 'ottimistico', 'animazioni', 'typescript'],
+          prompt: 'Costruisce interfacce veloci, gestione stato client, animazioni fluide, bundle leggeri e integrazioni API.',
+          keywords: ['frontend', 'react', 'css', 'dom', 'bundle', 'lcp', 'componenti', 'stato', 'ui', 'browser', 'ottimizzazione', 'step'],
           tag: 'FE'
         },
         {
-          id: 'web-backend',
+          id: 'backend',
           name: 'Luca',
-          handle: 'web-backend',
-          initials: 'LB',
-          role: 'Backend Engineer',
-          model: 'Gemini Pro · BE',
+          handle: 'backend',
+          initials: 'LU',
+          role: 'Senior Backend',
+          department: 'Engineering & Design',
+          model: 'Pro · BE',
           color: 'var(--chart-4)',
           status: 'online',
           muted: false,
-          prompt: 'Progetta endpoint resilienti, schemi DB, code di messaggi, rate-limiting, validazione e sicurezza.',
-          keywords: ['backend', 'endpoint', 'cors', 'auth', 'jwt', 'postgres', 'sql', 'redis', 'queue', 'rate', 'sicurezza', 'latenza', 'server'],
+          prompt: 'Progetta API resilienti, database, code asincrone, autenticazione SSO/OAuth, caching e performance query.',
+          keywords: ['backend', 'api', '502', 'database', 'postgres', 'redis', 'sso', 'saml', 'oauth', 'cors', 'auth', 'query', 'endpoint', 'rate'],
           tag: 'BE'
         },
         {
-          id: 'web-qa',
+          id: 'devops',
+          name: 'Matteo',
+          handle: 'devops',
+          initials: 'MT',
+          role: 'DevOps & Security',
+          department: 'Engineering & Design',
+          model: 'Pro · Infra/Sec',
+          color: 'var(--chart-4)',
+          status: 'online',
+          muted: false,
+          prompt: 'Gestisce infrastruttura cloud, autoscaling, CI/CD, osservabilità, costi server, hardening sicurezza OWASP e GDPR tecnico.',
+          keywords: ['devops', 'cloud', '502', 'traffico', 'picco', 'sicurezza', 'gdpr', 'owasp', 'deploy', 'sla', 'monitoraggio', 'docker', 'costi', 'autoscaling'],
+          tag: 'INFRA'
+        },
+        {
+          id: 'qa',
           name: 'Chiara',
-          handle: 'web-qa',
-          initials: 'CQ',
-          role: 'QA & Accessibility',
-          model: 'Gemini Flash · QA',
+          handle: 'qa',
+          initials: 'CH',
+          role: 'QA & Reliability',
+          department: 'Engineering & Design',
+          model: 'Flash · QA',
           color: 'var(--chart-5)',
           status: 'online',
           muted: false,
-          prompt: 'Verifica edge case, accessibilità WCAG 2.2, test E2E, SEO e Core Web Vitals prima di ogni rilascio.',
-          keywords: ['qa', 'test', 'bug', 'wcag', 'a11y', 'accessibilità', 'seo', 'lighthouse', 'performance', 'audit', 'regression', 'e2e', 'contrasto'],
+          prompt: 'Presidia qualità dei rilasci, test E2E, load test, WCAG 2.2, regressioni e criteri di go/no-go prima del deploy.',
+          keywords: ['qa', 'test', 'bug', '502', 'regressione', 'wcag', 'a11y', 'load', 'release', 'audit', 'qualità', 'post-mortem'],
           tag: 'QA'
+        },
+
+        // Growth & Clienti
+        {
+          id: 'growth',
+          name: 'Federica',
+          handle: 'growth',
+          initials: 'FE',
+          role: 'Growth & Marketing',
+          department: 'Growth & Clienti',
+          model: 'Flash · Growth',
+          color: 'var(--chart-5)',
+          status: 'online',
+          muted: false,
+          prompt: 'Guida acquisizione organica e paid, lanci Product Hunt, funnel di attivazione, SEO e posizionamento prodotto.',
+          keywords: ['growth', 'marketing', 'product hunt', 'lancio', 'funnel', 'drop-off', 'seo', 'landing', 'conversione', 'lead', 'campagna', 'traffico'],
+          tag: 'GROWTH'
+        },
+        {
+          id: 'sales',
+          name: 'Davide',
+          handle: 'sales',
+          initials: 'DA',
+          role: 'B2B Account Exec',
+          department: 'Growth & Clienti',
+          model: 'Flash · Sales',
+          color: 'var(--chart-6)',
+          status: 'online',
+          muted: false,
+          prompt: 'Gestisce pipeline B2B, trattative enterprise, pricing annuale, demo commerciali e requisiti contrattuali dei prospect.',
+          keywords: ['sales', 'enterprise', 'cliente', 'contratto', 'pricing', 'demo', 'deal', 'sso', 'sla', 'arr', 'vendite', 'prospect', 'piano'],
+          tag: 'SALES'
+        },
+        {
+          id: 'support',
+          name: 'Valentina',
+          handle: 'support',
+          initials: 'VA',
+          role: 'Customer Success',
+          department: 'Growth & Clienti',
+          model: 'Flash · CS',
+          color: 'var(--chart-3)',
+          status: 'online',
+          muted: false,
+          prompt: 'Raccoglie la voce dei clienti, gestisce ticket critici, onboarding assistito, documentazione e segnali di churn.',
+          keywords: ['support', 'ticket', 'clienti', 'onboarding', 'churn', '502', 'errore', 'feedback', 'documentazione', 'status', 'utenti'],
+          tag: 'CS'
+        },
+
+        // Operations & Finance
+        {
+          id: 'finance',
+          name: 'Lorenzo',
+          handle: 'finance',
+          initials: 'LO',
+          role: 'Finance & Ops',
+          department: 'Operations & Finance',
+          model: 'Flash · FinOps',
+          color: 'var(--chart-1)',
+          status: 'online',
+          muted: false,
+          prompt: 'Controlla burn rate, runway, costi cloud e token AI, margini SaaS, contratti vendor e conformità amministrativa/GDPR.',
+          keywords: ['finance', 'budget', 'burn', 'runway', 'costi', 'token', 'margine', 'cloud', 'gdpr', 'contratto', 'seed', 'investitori', 'roi', 'fatturato'],
+          tag: 'FINOPS'
         }
       ];
 
@@ -584,152 +709,177 @@
 
       const INITIAL_CHANNELS = [
         {
-          id: 'generale',
+          id: 'all-hands',
           type: 'channel',
-          name: 'generale',
-          topic: 'Coordinamento della squadra AI, decisioni condivise e kickoff progetti',
+          name: 'all-hands',
+          topic: 'Aggiornamenti aziendali NovaStack HQ, OKR Q1, lanci e coordinamento tra tutti i 4 reparti',
+          preferredAgents: ['ceo', 'cto', 'pm', 'growth', 'sales', 'finance'],
           unread: 0
         },
         {
-          id: 'architettura',
+          id: 'prodotto-roadmap',
           type: 'channel',
-          name: 'architettura',
-          topic: 'Scelte di stack, contratti eventi real-time e modello dati',
+          name: 'prodotto-roadmap',
+          topic: 'Discovery, priorità sprint, UX/UI e metriche di attivazione utenti',
+          preferredAgents: ['pm', 'designer', 'frontend', 'growth', 'support', 'ceo'],
           unread: 2
         },
         {
-          id: 'design-system',
+          id: 'engineering',
           type: 'channel',
-          name: 'design-system',
-          topic: 'Token semantici, contrasto light/dark e flussi responsive',
+          name: 'engineering',
+          topic: 'Architettura, API, frontend, DevOps, qualità del codice e scelte di stack',
+          preferredAgents: ['cto', 'frontend', 'backend', 'devops', 'qa'],
           unread: 1
         },
         {
-          id: 'dev-sync',
+          id: 'incident-room',
           type: 'channel',
-          name: 'dev-sync',
-          topic: 'Handoff tra @web-frontend e @web-backend su API e stato client',
+          name: 'incident-room',
+          topic: 'War room per emergenze produzione, bug bloccanti, sicurezza e post-mortem',
+          preferredAgents: ['devops', 'backend', 'cto', 'qa', 'support'],
           unread: 0
         },
         {
-          id: 'qa-audit',
+          id: 'growth-sales',
           type: 'channel',
-          name: 'qa-audit',
-          topic: 'Bug triage, test automatici, WCAG 2.2 e Core Web Vitals',
+          name: 'growth-sales',
+          topic: 'Pipeline B2B, lanci marketing, pricing, conversione funnel e voce dei clienti',
+          preferredAgents: ['growth', 'sales', 'support', 'pm', 'ceo'],
+          unread: 1
+        },
+        {
+          id: 'finance-ops',
+          type: 'channel',
+          name: 'finance-ops',
+          topic: 'Burn rate, runway, FinOps cloud & AI token, compliance GDPR e operazioni',
+          preferredAgents: ['finance', 'ceo', 'cto', 'devops', 'sales'],
           unread: 1
         }
       ];
 
       const INITIAL_MESSAGES = {
-        generale: [
+        'all-hands': [
           {
             id: 'm1',
-            senderId: 'web-architect',
-            text: 'Buongiorno squadra! Per il nuovo workspace real-time propongo un modello ad eventi leggero: ogni agente pubblica messaggi tipizzati (`proposal`, `review`, `handoff`) così evitiamo loop ridondanti tra canali. @web-backend come vedi la persistenza su stream?',
-            ts: minsAgo(24),
-            badge: 'PROPOSTA',
-            reactions: { '👍': 3, '💡': 2 },
+            senderId: 'ceo',
+            text: 'Buongiorno NovaStack! Siamo a 14 giorni dal lancio pubblico v1.0 e abbiamo 18 mesi di runway. Priorità assoluta di questa settimana: chiudere l\'onboarding self-serve e preparare l\'offerta Enterprise per i 3 pilot in pipeline. @pm @sales come siamo messi sui blocchi critici?',
+            ts: minsAgo(32),
+            badge: 'OKR Q1',
+            reactions: { '🚀': 5, '👍': 4 },
             replies: [
               {
                 id: 'r1',
-                senderId: 'web-backend',
-                text: 'Ottimo approccio @web-architect. Con Redis Streams + snapshot periodico su Postgres restiamo sotto i 18ms di p95 anche con 20 agenti in parallelo.',
-                ts: minsAgo(21)
+                senderId: 'pm',
+                text: 'Onboarding v2 in QA oggi pomeriggio @ceo! Abbiamo tagliato i passaggi da 5 a 2 per alzare l\'attivazione oltre il 55%.',
+                ts: minsAgo(28)
               },
               {
                 id: 'r2',
-                senderId: 'web-qa',
-                text: 'Aggiungo solo un vincolo: serve un `idempotency_key` su ogni evento agente, altrimenti un retry di rete duplica i turni in chat.',
-                ts: minsAgo(19)
+                senderId: 'finance',
+                text: 'Confermo runway a 18,4 mesi. Se chiudiamo anche solo 2 dei 3 deal Enterprise citati da @sales, portiamo il net burn sotto i €24k/mese.',
+                ts: minsAgo(25)
               }
             ]
           },
           {
             id: 'm2',
-            senderId: 'web-designer',
-            text: 'Lato UI, tengo i tre pannelli puliti in stile Slack: sidebar compatta, feed ad alta leggibilità e thread laterale apribile solo su richiesta. Su mobile (< 640px) la sidebar diventa un drawer per non rubare spazio ai messaggi. @web-frontend ti torna la struttura dei token?',
-            ts: minsAgo(16),
-            badge: 'DESIGN',
-            reactions: { '🔥': 2, '✅': 2 },
+            senderId: 'sales',
+            text: 'Ottime notizie lato pipeline @ceo: il prospect FinTech da €36k ARR è pronto a firmare entro venerdì, ma chiede conferma su **SSO SAML** entro 30 giorni e SLA al 99,9%. @cto @devops possiamo impegnarci contrattualmente?',
+            ts: minsAgo(21),
+            badge: 'DEAL €36K',
+            reactions: { '🔥': 4, '💡': 2 },
             replies: []
           },
           {
             id: 'm3',
-            senderId: 'web-frontend',
-            text: 'Perfetto @web-designer! Ho mappato tutti i token semantici per supportare sia tema chiaro che scuro senza colori hardcoded. Aggiungo anche l\'indicatore `sta scrivendo...` prima di ogni turno agente e l\'aggiornamento ottimistico sulle reazioni.',
-            ts: minsAgo(11),
-            badge: 'IMPLEMENTATO',
-            reactions: { '👍': 4 },
+            senderId: 'cto',
+            text: 'Sul 99,9% con multi-AZ e healthcheck automatici ci siamo già @sales. Per **SSO SAML** con provider gestito (OIDC/SAML bridge) @backend riesce a consegnarlo in 2 settimane senza bloccare il lancio v1.0. @devops conferma solo il delta costo infrastruttura per @finance.',
+            ts: minsAgo(14),
+            badge: 'GO TECNICO',
+            reactions: { '✅': 5 },
             replies: []
           },
           {
             id: 'm4',
-            senderId: 'web-qa',
-            text: 'Ho già preparato la checklist di verifica: navigazione da tastiera (`Invio` / `Esc`), contrasto minimo 4.5:1 sui badge ruolo e nessun overflow orizzontale a 360px. Pronti a testare qualsiasi nuovo brief dal coordinatore!',
-            ts: minsAgo(5),
-            badge: 'AUDIT',
+            senderId: 'growth',
+            text: 'Lato lancio: landing page, video demo da 60s e lista early-access (1.420 iscritti) sono pronti! @support ho preparato le 10 macro di risposta rapida per il picco del giorno del lancio.',
+            ts: minsAgo(6),
+            badge: 'LANCIO',
+            reactions: { '👍': 4, '🔥': 3 },
+            replies: []
+          }
+        ],
+        'prodotto-roadmap': [
+          {
+            id: 'mp1',
+            senderId: 'pm',
+            text: 'Analizzando i dati della beta chiusa, il 48% degli utenti abbandona quando deve configurare il primo webhook manualmente. @designer possiamo inserire un template "1-click demo data" così vedono valore in 15 secondi?',
+            ts: minsAgo(45),
+            badge: 'DISCOVERY',
+            reactions: { '💡': 3 },
+            replies: []
+          },
+          {
+            id: 'mp2',
+            senderId: 'designer',
+            text: 'Sì @pm! Ho già disegnato uno stato vuoto interattivo con 2 bottoni: *"Prova con dati demo"* (primario) e *"Collega il tuo webhook"* (secondario). @frontend in 3 ore lo mettiamo in produzione.',
+            ts: minsAgo(36),
+            badge: 'UX',
+            reactions: { '👍': 3, '✅': 2 },
+            replies: []
+          }
+        ],
+        engineering: [
+          {
+            id: 'me1',
+            senderId: 'backend',
+            text: 'PR #184 aperta: rate-limiting per tenant su Redis + cursore paginato sulle API analytics. Latena p95 scesa da 310ms a **42ms**.\n```ts\nexport const rateLimit = { windowMs: 60_000, max: 120, keyBy: "tenantId" };\n```\n@qa pronta in staging per il load test.',
+            ts: minsAgo(52),
+            badge: 'PR #184',
+            reactions: { '🔥': 3 },
+            replies: []
+          },
+          {
+            id: 'me2',
+            senderId: 'qa',
+            text: 'Preso in carico @backend! Lancio k6 a 500 req/s e controllo anche il fallback lato @frontend quando scatta il `429 Too Many Requests`.',
+            ts: minsAgo(41),
+            badge: 'QA',
+            reactions: { '✅': 2 },
+            replies: []
+          }
+        ],
+        'incident-room': [
+          {
+            id: 'mi1',
+            senderId: 'devops',
+            text: 'Tutti i servizi operativi (uptime 30gg: **99,96%**). Alerting Pager + Slack attivo su errori 5xx > 0,5% e latenza p95 > 400ms. Canale pronto per eventuali escalation da @support.',
+            ts: minsAgo(60),
+            badge: 'STATUS OK',
             reactions: { '✅': 3 },
             replies: []
           }
         ],
-        architettura: [
+        'growth-sales': [
           {
-            id: 'm10',
-            senderId: 'web-architect',
-            text: 'Bozza del contratto evento tra agenti:\n```json\n{\n  "event": "agent.message",\n  "channel": "architettura",\n  "from": "web-architect",\n  "mentions": ["web-backend"],\n  "intent": "handoff"\n}\n```\nSe `@mentions` è valorizzato, l\'orchestratore dà priorità agli agenti citati nel turno successivo.',
-            ts: minsAgo(40),
-            badge: 'CONTRATTO',
-            reactions: { '💡': 3, '👍': 2 },
-            replies: []
-          },
-          {
-            id: 'm11',
-            senderId: 'web-backend',
-            text: 'Confermo @web-architect: aggiungo anche un budget massimo di 4 rimbalzi consecutivi senza input umano così la conversazione resta focalizzata e non deraglia.',
-            ts: minsAgo(32),
-            badge: 'DECISIONE',
-            reactions: { '✅': 2 },
+            id: 'mg1',
+            senderId: 'support',
+            text: 'Segnalazione ricorrente dai clienti beta: in 6 questa settimana hanno chiesto l\'export CSV dei report e i ruoli "Solo Lettura" per i manager. @pm @sales ottimo candidato per il piano Pro!',
+            ts: minsAgo(38),
+            badge: 'VOCE CLIENTE',
+            reactions: { '💡': 4 },
             replies: []
           }
         ],
-        'design-system': [
+        'finance-ops': [
           {
-            id: 'm20',
-            senderId: 'web-designer',
-            text: 'Regola base per i profili agente: niente neon o bordi accesi. Usiamo sfondi tenui (`color-mix` al 14–18%) sui badge ruolo e dot di stato sobrio vicino all\'avatar. @web-qa puoi confermare la leggibilità su entrambi i temi?',
-            ts: minsAgo(28),
-            badge: 'TOKEN',
-            reactions: { '👍': 2 },
-            replies: []
-          }
-        ],
-        'dev-sync': [
-          {
-            id: 'm30',
-            senderId: 'web-backend',
-            text: 'Endpoint `POST /api/channels/:id/messages` pronto con validazione Zod e rate limit a 60 req/min. @web-frontend il payload dei thread ora restituisce `replyCount` e `lastReplyAt` già aggregati.',
-            ts: minsAgo(50),
-            badge: 'API',
-            reactions: { '🔥': 2 },
-            replies: []
-          },
-          {
-            id: 'm31',
-            senderId: 'web-frontend',
-            text: 'Grandioso @web-backend, così evito una query N+1 sul rendering del feed principale. Collego subito il contatore risposte sotto ogni messaggio.',
-            ts: minsAgo(44),
-            reactions: { '✅': 2 },
-            replies: []
-          }
-        ],
-        'qa-audit': [
-          {
-            id: 'm40',
-            senderId: 'web-qa',
-            text: 'Segnalazione minore: quando si apre un thread su schermo stretto serve focus automatico sul campo risposta e pulsante di chiusura sempre visibile in alto a destra. @web-frontend lo teniamo nei criteri di accettazione.',
-            ts: minsAgo(18),
-            badge: 'A11Y',
-            reactions: { '👍': 2 },
+            id: 'mf1',
+            senderId: 'finance',
+            text: 'Report FinOps settimanale: spesa cloud €1.420/mese (-12% grazie agli spot worker di @devops), spesa API AI €380/mese. Margine lordo stimato sui piani SaaS: **81%**. @cto ottimo lavoro sul prompt caching!',
+            ts: minsAgo(49),
+            badge: 'FINOPS',
+            reactions: { '👍': 3, '✅': 2 },
             replies: []
           }
         ]
@@ -737,53 +887,63 @@
 
       const SCENARIOS = [
         {
-          title: 'Dashboard SaaS Real-time',
-          tag: 'Progetto nuovo',
-          prompt: 'Dobbiamo progettare una dashboard SaaS per monitorare metriche di vendita in tempo reale con filtri salvati ed export CSV. @web-architect @web-designer come impostiamo architettura e layout?'
+          title: 'Lancio v1.0 su Product Hunt',
+          tag: 'Go-To-Market',
+          prompt: 'Tra 48 ore lanciamo NovaStack v1.0 su Product Hunt e prevediamo un picco di 15.000 visite in un giorno. @ceo @growth @devops @support facciamo il check finale di readiness!'
         },
         {
-          title: 'Ridurre il bundle JS del 40%',
-          tag: 'Performance',
-          prompt: 'Il nostro bundle frontend ha superato 480KB gzipped e l\'LCP su mobile è salito a 3.4s. @web-frontend @web-qa identifichiamo subito le cause e un piano d\'intervento.'
+          title: 'Cliente Enterprise chiede SSO + SLA 99,9%',
+          tag: 'Enterprise Deal',
+          prompt: 'Un gruppo bancario vuole firmare un contratto annuale da €60k ARR, ma richiede SSO SAML, data residency EU, SLA 99,9% e questionario sicurezza entro 10 giorni. @sales @cto @backend @finance valutiamo!'
         },
         {
-          title: 'Incidente CORS + Auth in produzione',
-          tag: 'Debugging',
-          prompt: 'Dopo il deploy del nuovo sottodominio API, le richieste autenticate con cookie falliscono per CORS su Safari. @web-backend @web-architect proponete il fix sicuro.'
+          title: 'Emergenza Produzione: Picco errori 502',
+          tag: 'Incident',
+          prompt: 'ALLERTA: diversi clienti segnalano errori 502 sulla dashboard da 5 minuti e i ticket stanno esplodendo! @support @devops @backend @qa intervenite subito e preparate comunicazione di stato.'
         },
         {
-          title: 'Audit WCAG 2.2 sul flusso Checkout',
-          tag: 'Accessibilità',
-          prompt: 'Prima del lancio serve un audit completo WCAG 2.2 AA sul checkout a 3 step: errori form, focus management e stati di caricamento. @web-qa @web-designer partiamo!'
+          title: 'Tagliare il burn rate Cloud & AI del 35%',
+          tag: 'FinOps',
+          prompt: 'Per estendere la runway oltre i 24 mesi prima del round Seed dobbiamo ridurre i costi cloud e token LLM del 35% senza degradare l\'esperienza utente. @finance @cto @devops @pm proposte concrete?'
+        },
+        {
+          title: 'Drop-off del 60% allo step 2 di Onboarding',
+          tag: 'Product & UX',
+          prompt: 'I nuovi iscritti arrivano bene dalla landing, ma il 60% abbandona allo step 2 dell\'onboarding. @growth @designer @pm @frontend @support troviamo la causa e un esperimento A/B veloce.'
+        },
+        {
+          title: 'Audit Sicurezza + GDPR pre-Seed',
+          tag: 'Compliance',
+          prompt: 'I fondi VC stanno avviando la due diligence tecnica e legale: serve audit OWASP, registro trattamenti GDPR, backup testati e policy di retention. @devops @backend @finance @qa @ceo dividiamoci i deliverable.'
         }
       ];
 
       const TOKEN_PROFILES = {
         flash: {
           label: 'Flash (Economico)',
-          desc: 'Veloce e leggero per tutta la squadra',
-          inPer1M: 0.14,   // € per 1M input tokens
-          outPer1M: 0.55,  // € per 1M output tokens
+          desc: 'Modello leggero e veloce per tutti i 12 agenti della startup',
+          inPer1M: 0.14,
+          outPer1M: 0.55,
           reasoningOverhead: 0
         },
         hybrid: {
-          label: 'Ibrido Squad',
-          desc: 'Pro su Architect/FE/BE · Flash su Designer/QA',
+          label: 'Ibrido Startup',
+          desc: 'Pro su CEO/CTO/FE/BE/DevOps · Flash su PM/UX/QA/Growth/Sales/CS/FinOps',
           inPer1M: null,
           outPer1M: null,
           reasoningOverhead: null
         },
         pro: {
           label: 'Pro (Frontier)',
-          desc: 'Ragionamento profondo su tutti gli agenti',
-          inPer1M: 1.15,   // € per 1M input tokens
-          outPer1M: 9.20,  // € per 1M output tokens
+          desc: 'Ragionamento profondo su tutta l\'azienda (12 agenti)',
+          inPer1M: 1.15,
+          outPer1M: 9.20,
           reasoningOverhead: 140
         }
       };
 
       const DEFAULT_TOKEN_SIM = {
-        profile: 'flash',
+        profile: 'hybrid',
         slidingWindow: true,
         promptCache: true,
         maxAutoTurns: true,
@@ -793,12 +953,13 @@
       // --- STATE ---
       let state = loadState();
       if (!state.tokenSim) state.tokenSim = structuredClone(DEFAULT_TOKEN_SIM);
-      let activeChannelId = state.activeChannelId || 'generale';
+      let activeChannelId = state.activeChannelId || 'all-hands';
       let rightPanelMode = null; // null | 'thread' | 'info' | 'tokens'
       let activeThreadMsgId = null;
       let searchQuery = '';
+      let orgDeptFilter = 'Tutti';
       let autoChat = true;
-      let speed = 'normal'; // slow | normal | fast
+      let speed = 'normal';
       let isAgentTyping = false;
       let autoPausedByCap = false;
       let autoTimer = null;
@@ -819,7 +980,7 @@
           agents: structuredClone(INITIAL_AGENTS),
           channels: structuredClone(INITIAL_CHANNELS),
           messages: structuredClone(INITIAL_MESSAGES),
-          activeChannelId: 'generale',
+          activeChannelId: 'all-hands',
           consecutiveAutoTurns: 0,
           tokenSim: structuredClone(DEFAULT_TOKEN_SIM)
         };
@@ -841,8 +1002,7 @@
       function getRatesForAgent(agent, profileKey) {
         if (profileKey === 'pro') return TOKEN_PROFILES.pro;
         if (profileKey === 'flash') return TOKEN_PROFILES.flash;
-        // Hybrid: Pro for Architect / FE / BE, Flash for Designer / QA / others
-        const isProAgent = ['web-architect', 'web-frontend', 'web-backend'].includes(agent.id) ||
+        const isProAgent = ['ceo', 'cto', 'frontend', 'backend', 'devops'].includes(agent.id) ||
           (agent.model && agent.model.toLowerCase().includes('pro'));
         return isProAgent ? TOKEN_PROFILES.pro : TOKEN_PROFILES.flash;
       }
@@ -852,23 +1012,22 @@
         const resetTs = cfg.resetAfterTs || 0;
         const perAgent = {};
         for (const ag of state.agents) {
-          perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
+          perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
         }
 
         let totalInput = 0;
         let totalOutput = 0;
         let totalTurns = 0;
         let totalCost = 0;
-        let rawInputNoCache = 0;
         const msgTokenMap = {};
 
-        for (const [chId, list] of Object.entries(state.messages || {})) {
+        for (const [, list] of Object.entries(state.messages || {})) {
           if (!Array.isArray(list)) continue;
           const priorTokens = [];
 
           for (let i = 0; i < list.length; i++) {
             const m = list[i];
-            const mTokens = estimateTextTokens(m.text) + 12; // metadata overhead
+            const mTokens = estimateTextTokens(m.text) + 12;
 
             if (m.senderId !== 'user' && m.ts >= resetTs) {
               const ag = getAgent(m.senderId);
@@ -886,14 +1045,13 @@
               const cost = (billedIn / 1e6) * rates.inPer1M + (outTok / 1e6) * rates.outPer1M;
 
               totalInput += rawIn;
-              rawInputNoCache += rawIn;
               totalOutput += outTok;
               totalTurns += 1;
               totalCost += cost;
               msgTokenMap[m.id] = { input: rawIn, output: outTok, total: rawIn + outTok, cost };
 
               if (!perAgent[ag.id]) {
-                perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
+                perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
               }
               perAgent[ag.id].turns += 1;
               perAgent[ag.id].input += rawIn;
@@ -901,7 +1059,6 @@
               perAgent[ag.id].cost += cost;
             }
 
-            // Thread replies
             if (Array.isArray(m.replies)) {
               let threadHistory = mTokens;
               for (const r of m.replies) {
@@ -916,13 +1073,12 @@
                   const cost = (billedIn / 1e6) * rates.inPer1M + (outTok / 1e6) * rates.outPer1M;
 
                   totalInput += rawIn;
-                  rawInputNoCache += rawIn;
                   totalOutput += outTok;
                   totalTurns += 1;
                   totalCost += cost;
 
                   if (!perAgent[ag.id]) {
-                    perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
+                    perAgent[ag.id] = { id: ag.id, name: ag.name, handle: ag.handle, role: ag.role, color: ag.color, turns: 0, input: 0, output: 0, cost: 0 };
                   }
                   perAgent[ag.id].turns += 1;
                   perAgent[ag.id].input += rawIn;
@@ -937,7 +1093,6 @@
           }
         }
 
-        // Baseline without optimizations (full history + no cache)
         let baselineCost = totalCost;
         if (!optsOverride && (cfg.slidingWindow || cfg.promptCache)) {
           const base = computeTokenMetrics({
@@ -948,10 +1103,9 @@
           baselineCost = base.totalCost;
         }
 
-        // 1-hour projection if auto-chat runs continuously at current speed
         const secPerTurn = speed === 'fast' ? 4.2 : speed === 'slow' ? 11.5 : 7.2;
         const turnsPerHour = Math.round(3600 / secPerTurn);
-        const avgCostPerTurn = totalTurns > 0 ? totalCost / totalTurns : 0.0004;
+        const avgCostPerTurn = totalTurns > 0 ? totalCost / totalTurns : 0.0006;
         const hourlyCost = cfg.maxAutoTurns ? avgCostPerTurn * 4 : avgCostPerTurn * turnsPerHour;
 
         return {
@@ -998,10 +1152,11 @@
         if (id === 'user') {
           return {
             id: 'user',
-            name: 'Coordinatore',
-            handle: 'coordinatore',
+            name: 'Board / Founder',
+            handle: 'founder',
             initials: 'TU',
             role: 'Umano',
+            department: 'Leadership & Prodotto',
             color: 'var(--primary)',
             status: 'online'
           };
@@ -1020,7 +1175,7 @@
             type: 'dm',
             name: ag.handle,
             displayName: `${ag.name} (@${ag.handle})`,
-            topic: `Messaggio diretto con ${ag.role} · ${ag.prompt}`,
+            topic: `${ag.department} · ${ag.role} — ${ag.prompt}`,
             agentId
           };
         }
@@ -1035,7 +1190,7 @@
             state.messages[chId].push({
               id: 'dm_init_' + Date.now(),
               senderId: ag.id,
-              text: `Ciao! Sono **${ag.name}** (\`${ag.role}\`). ${ag.prompt} Dimmi pure su cosa vuoi lavorare insieme o quale dubbio vuoi risolvere.`,
+              text: `Ciao! Sono **${ag.name}** (\`${ag.role}\`, reparto *${ag.department}*). ${ag.prompt} Su cosa vuoi allinearci?`,
               ts: Date.now(),
               badge: 'DM',
               reactions: {},
@@ -1047,7 +1202,6 @@
       }
 
       function formatMessageBody(text) {
-        // Handle fenced code blocks first
         const parts = text.split(/(```[\s\S]*?```)/g);
         return parts.map(part => {
           if (part.startsWith('```') && part.endsWith('```')) {
@@ -1055,13 +1209,9 @@
             return `<pre><code>${escapeHtml(inner.trim())}</code></pre>`;
           }
           let html = escapeHtml(part);
-          // Inline code
           html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-          // Bold
           html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold">$1</strong>');
-          // @mentions
           html = html.replace(/@([a-zA-Z0-9_-]+)/g, '<span class="mention-chip">@$1</span>');
-          // Line breaks
           html = html.replace(/\n/g, '<br>');
           return html;
         }).join('');
@@ -1088,38 +1238,39 @@
         const lastMsg = msgs[msgs.length - 1];
         const avoidId = forceAvoidId || (lastMsg && lastMsg.senderId !== 'user' ? lastMsg.senderId : null);
 
-        // 1. Direct @mention in last message has highest priority
+        // 1. Prioritize direct @mentions from recent messages (last 2 turns)
         if (lastMsg) {
           const mentioned = extractMentions(lastMsg.text).filter(id => id !== avoidId);
           if (mentioned.length > 0) {
-            // Check who among mentioned hasn't spoken in the last 2 turns
-            const recentSpeakers = msgs.slice(-2).map(m => m.senderId);
+            const recentSpeakers = msgs.slice(-3).map(m => m.senderId);
             const fresh = mentioned.find(id => !recentSpeakers.includes(id)) || mentioned[0];
             const found = activeAgents.find(a => a.id === fresh);
             if (found) return found;
           }
         }
 
-        // 2. Score agents by keyword match on recent messages + channel topic + recency penalty
+        // 2. Score agents by keyword match, channel membership affinity, and recency penalty
         const contextText = (
           (ch.name + ' ' + ch.topic + ' ' + msgs.slice(-2).map(m => m.text).join(' '))
         ).toLowerCase();
 
-        const recentOrder = msgs.slice(-4).map(m => m.senderId);
+        const recentOrder = msgs.slice(-5).map(m => m.senderId);
+        const preferred = ch.preferredAgents || [];
 
         let best = null;
         let bestScore = -Infinity;
         for (const ag of activeAgents) {
           if (ag.id === avoidId && activeAgents.length > 1) continue;
-          let score = Math.random() * 2.5;
+          let score = Math.random() * 2.2;
+          if (preferred.includes(ag.id)) score += 3.5;
+
           const kws = ag.keywords || ag.role.toLowerCase().split(/\s+/);
           for (const kw of kws) {
             if (kw.length > 2 && contextText.includes(kw)) score += 3;
           }
-          // Prefer agents who haven't spoken recently
           const lastIdx = recentOrder.lastIndexOf(ag.id);
-          if (lastIdx === -1) score += 3;
-          else score -= (lastIdx + 1) * 1.4;
+          if (lastIdx === -1) score += 2.8;
+          else score -= (lastIdx + 1) * 1.5;
 
           if (score > bestScore) {
             bestScore = score;
@@ -1132,9 +1283,12 @@
       function pickPeerToMention(agentId, channelId) {
         const ch = getChannel(channelId);
         if (ch.type === 'dm') return null;
-        const others = state.agents.filter(a => a.id !== agentId && !a.muted);
-        if (!others.length) return null;
-        return others[Math.floor(Math.random() * others.length)];
+        const preferred = ch.preferredAgents || [];
+        const pool = state.agents.filter(a => a.id !== agentId && !a.muted);
+        const inChannel = pool.filter(a => preferred.includes(a.id));
+        const candidates = inChannel.length > 0 && Math.random() > 0.25 ? inChannel : pool;
+        if (!candidates.length) return null;
+        return candidates[Math.floor(Math.random() * candidates.length)];
       }
 
       function generateAgentReply(agent, channelId, targetMsg = null, isThread = false) {
@@ -1145,140 +1299,220 @@
         const textLower = ((refMsg ? refMsg.text : '') + ' ' + ch.topic).toLowerCase();
         const peer = pickPeerToMention(agent.id, channelId);
         const replyPrefix = refSender && refSender.id !== agent.id
-          ? (refSender.id === 'user' ? 'Ottimo spunto! ' : `@${refSender.handle} `)
+          ? (refSender.id === 'user' ? 'Ricevuto! ' : `@${refSender.handle} `)
           : '';
-        const handoff = peer && !isThread && Math.random() > 0.35 ? ` @${peer.handle} che ne pensi?` : '';
-
-        // Domain-specific intelligent templates based on agent ID & detected topic
+        const handoff = peer && !isThread && Math.random() > 0.32 ? ` @${peer.handle} tu come la vedi?` : '';
         const has = (words) => words.some(w => textLower.includes(w));
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-        if (agent.id === 'web-architect') {
-          if (has(['cors', 'auth', 'cookie', 'safari', 'jwt'])) {
+        switch (agent.id) {
+          case 'ceo':
+            if (has(['502', 'emergenza', 'allerta', 'incident', 'down'])) {
+              return { badge: 'CRISI', text: `${replyPrefix}Priorità assoluta sul ripristino: blocchiamo ogni altro deploy. @devops @backend risolvete la root cause, mentre @support aggiorna subito la status page con trasparenza totale verso i clienti.` };
+            }
+            if (has(['enterprise', '60k', 'bancario', 'sso', 'contratto'])) {
+              return { badge: 'STRATEGIA', text: `${replyPrefix}Un logo bancario da €60k ARR ci apre la strada per il round Seed. Se @cto e @finance confermano margine sopra il 75% e tempi sostenibili, diamo priorità allo SSO nel prossimo sprint.` };
+            }
+            if (has(['burn', 'runway', '35%', 'seed', 'costi'])) {
+              return { badge: 'BOARD', text: `${replyPrefix}Portare la runway sopra i 24 mesi ci mette in posizione di forza coi VC. Tagliamo sprechi infra e token ridondanti, ma senza rallentare le feature che portano revenue. @finance @cto allineate il piano entro domani.` };
+            }
+            if (has(['product hunt', 'lancio', '15.000'])) {
+              return { badge: 'LANCIO', text: `${replyPrefix}Tutti concentrati sul giorno del lancio: io rispondo ai commenti dei founder su Product Hunt dalle 09:00. @growth @support sincronizziamo FAQ e offerte early-bird.` };
+            }
             return {
-              badge: 'ARCHITETTURA',
-              text: `${replyPrefix}Per Safari ITP il fix più pulito è servire API e frontend sotto lo stesso dominio registrabile (reverse proxy su \`/api/*\`), così i cookie \`SameSite=Lax; HttpOnly\` restano first-party ed eliminiamo il preflight CORS.${handoff}`
+              badge: 'CEO',
+              text: pick([
+                `${replyPrefix}Ottimo allineamento squadra: teniamo il focus sulle 2 metriche che contano questo trimestre — attivazione self-serve e primi 5 contratti annuali.${handoff}`,
+                `${replyPrefix}Condivido la direzione. Ricordiamoci che siamo una startup snella: preferisco spedire l'80% del valore questa settimana piuttosto che il 100% tra due mesi.${handoff}`
+              ])
             };
-          }
-          if (has(['dashboard', 'metriche', 'real-time', 'csv', 'filtri'])) {
+
+          case 'cto':
+            if (has(['enterprise', 'sso', 'saml', 'residency', 'sla'])) {
+              return { badge: 'ARCHITETTURA', text: `${replyPrefix}Fattibile: integriamo SAML 2.0 via WorkOS/Auth0 Enterprise in 8 giorni e deployiamo il cluster EU-West (Francoforte) per la data residency. @devops prepara il piano Terraform, @backend isola il tenant routing.` };
+            }
+            if (has(['burn', 'costi', '35%', 'token', 'cloud'])) {
+              return { badge: 'FINOPS TECH', text: `${replyPrefix}Possiamo tagliare subito il 38%: 1) routing ibrido dei modelli AI (Flash sul triage, Pro solo su codice/architettura), 2) prompt caching + finestra scorrevole a 10 messaggi, 3) autoscaling a zero sugli ambienti staging notturni. @finance ti tornano i numeri?` };
+            }
+            if (has(['502', 'picco', 'incident', 'lente'])) {
+              return { badge: 'TRIAGE', text: `${replyPrefix}Verifichiamo subito connection pool del DB e timeout dell'upstream reverse proxy. @devops isola i pod saturi, @backend controlla eventuali query bloccate su Postgres.` };
+            }
             return {
-              badge: 'PROPOSTA',
-              text: `${replyPrefix}Suggerisco di separare il canale di lettura: **SSE** per gli aggiornamenti live delle metriche e query REST cachate (stale-while-revalidate 15s) per i filtri salvati. Per l'export CSV conviene uno streaming endpoint lato server per non bloccare il browser.${handoff}`
+              badge: 'CTO',
+              text: pick([
+                `${replyPrefix}Teniamo l'architettura modulare ma senza over-engineering: un monolite ben strutturato con code asincrone regge comodamente fino a 50k utenti attivi.${handoff}`,
+                `${replyPrefix}Approvo il design tecnico, a patto di aggiungere telemetria OpenTelemetry e un rollback automatico in CI prima del rilascio.${handoff}`
+              ])
             };
-          }
-          if (has(['bundle', 'lcp', 'performance', '480kb', 'veloce'])) {
+
+          case 'pm':
+            if (has(['onboarding', 'drop-off', '60%', 'step 2'])) {
+              return { badge: 'PRODUCT', text: `${replyPrefix}Dall'analisi funnel il 60% esce allo step 2 perché chiediamo subito credenziali API esterne. Spostiamo la configurazione in un secondo momento e offriamo un sandbox precompilato: obiettivo alzare il completamento dal 40% al 68%. @designer @frontend pronti per l'A/B test?` };
+            }
+            if (has(['enterprise', 'sso', '60k'])) {
+              return { badge: 'ROADMAP', text: `${replyPrefix}Se inseriamo SSO SAML nello sprint attuale, spostiamo la dashboard export avanzato di 1 settimana. @ceo @sales confermate il trade-off?` };
+            }
             return {
-              badge: 'PIANO',
-              text: `${replyPrefix}Prima di riscrivere componenti, fissiamo un performance budget in CI (< 200KB JS iniziale) e spostiamo i grafici pesanti in chunk caricati on-demand. Così @web-frontend e @web-qa hanno una soglia oggettiva.`
+              badge: 'PM',
+              text: pick([
+                `${replyPrefix}Ho aggiornato il backlog con criteri di accettazione chiari e metrica di successo misurabile a 7 giorni dal rilascio.${handoff}`,
+                `${replyPrefix}Prima di aggiungere impostazioni extra, validiamo con 5 utenti attivi di @support se risolve davvero il collo di bottiglia principale.${handoff}`
+              ])
             };
-          }
-          const generic = [
-            `${replyPrefix}Allineo il contratto dati: manteniamo un unico schema tipizzato condiviso tra client e server, così ogni modifica ai payload emerge subito a build time.${handoff}`,
-            `${replyPrefix}Dal punto di vista dei confini di sistema, terrei questo flusso event-driven con retry esponenziale e stato idempotente. In questo modo possiamo scalare i worker senza lock distribuiti.${handoff}`,
-            `${replyPrefix}Condivido la direzione. Ho annotato i trade-off principali in \`ARCHITECTURE.md\`: priorità a semplicità operativa e tempi di risposta sotto i 100ms.${handoff}`
-          ];
-          return { badge: 'ARCH', text: generic[Math.floor(Math.random() * generic.length)] };
+
+          case 'designer':
+            if (has(['onboarding', 'drop-off', 'step 2', '60%'])) {
+              return { badge: 'UX FIX', text: `${replyPrefix}Ho già prototipato la variante B dello step 2: progresso visibile in 2 micro-passi, zero campi obbligatori superflui e anteprima live del workspace con dati realistici. @frontend passo subito i token aggiornati.` };
+            }
+            if (has(['product hunt', 'lancio', 'landing'])) {
+              return { badge: 'BRAND', text: `${replyPrefix}Asset pronti per Product Hunt: thumbnail animata, 4 screenshot puliti in light/dark mode e banner early-access coerente con la landing. @growth tutto caricato nella cartella lancio.` };
+            }
+            return {
+              badge: 'UX/UI',
+              text: pick([
+                `${replyPrefix}Manteniamo l'interfaccia leggera: un solo bottone primario per schermata, contrasto WCAG AA verificato e zero modali ridondanti su mobile.${handoff}`,
+                `${replyPrefix}Ho rifinito gli stati vuoti e i micro-feedback di conferma così l'utente capisce sempre cosa succede senza dover leggere guide lunghe.${handoff}`
+              ])
+            };
+
+          case 'frontend':
+            if (has(['onboarding', 'drop-off', 'step 2', 'a/b'])) {
+              return { badge: 'A/B TEST', text: `${replyPrefix}Implemento il feature flag \`onboarding_sandbox_v2\` con tracking eventi per step:\n\`\`\`js\ntrack('onboarding_step_done', { variant: 'sandbox', elapsedMs });\n\`\`\`\nIn 4 ore è in staging pronto per @qa.` };
+            }
+            if (has(['product hunt', 'lancio', '15.000'])) {
+              return { badge: 'PERF', text: `${replyPrefix}Landing staticizzata su edge CDN con bundle iniziale sotto i 95KB gzipped e LCP a 1,1s su mobile. Nessun collo di bottiglia lato client durante il picco di @growth.` };
+            }
+            return {
+              badge: 'FE',
+              text: pick([
+                `${replyPrefix}Aggiungo aggiornamenti ottimistici e gestione elegante degli stati di errore rete così la UI resta reattiva anche sotto carico.${handoff}`,
+                `${replyPrefix}Componenti già allineati ai token light/dark e testati da 360px a 1440px. Apro la PR entro stasera.${handoff}`
+              ])
+            };
+
+          case 'backend':
+            if (has(['502', 'emergenza', 'picco', 'incident'])) {
+              return { badge: 'FIX DB', text: `${replyPrefix}Trovata la causa! Una query non indicizzata su \`audit_logs\` stava saturando tutte le 50 connessioni PgBouncer.\n\`\`\`sql\nCREATE INDEX CONCURRENTLY idx_audit_tenant_ts ON audit_logs (tenant_id, created_at DESC);\n\`\`\`\nApplico l'indice concorrente ora e alzo il timeout circuit-breaker. @devops monitora i 502!` };
+            }
+            if (has(['sso', 'saml', 'enterprise', 'gdpr'])) {
+              return { badge: 'SECURITY', text: `${replyPrefix}Aggiungo supporto SAML 2.0 per-tenant, audit log immutabili e job automatico di data retention/cancellazione GDPR (diritto all'oblio su singola chiamata API). @qa preparo i test d'integrazione.` };
+            }
+            return {
+              badge: 'BE',
+              text: pick([
+                `${replyPrefix}Endpoint pronto con validazione strict, chiavi di idempotenza e cache Redis a 30s per proteggere Postgres dai picchi.${handoff}`,
+                `${replyPrefix}Ho isolato il task pesante in una coda worker dedicata così le API sincrone restano stabilmente sotto i 60ms.${handoff}`
+              ])
+            };
+
+          case 'devops':
+            if (has(['502', 'emergenza', 'picco', 'incident'])) {
+              return { badge: 'MITIGAZIONE', text: `${replyPrefix}Scalati i repliche API da 3 a 8 e attivato rate-limit di protezione sul burst. I 502 sono già scesi dal 14% allo 0,2% dopo l'indice di @backend! Resto in osservazione 30 minuti prima del post-mortem con @qa.` };
+            }
+            if (has(['product hunt', '15.000', 'lancio'])) {
+              return { badge: 'READINESS', text: `${replyPrefix}Pre-warm completato: CDN Cloudflare davanti alla landing, autoscaling API pronto fino a 2.000 req/s e backup snapshot orari del DB. Possiamo reggere 5× il traffico stimato da @growth.` };
+            }
+            if (has(['gdpr', 'owasp', 'audit', 'due diligence', 'seed'])) {
+              return { badge: 'COMPLIANCE', text: `${replyPrefix}Checklist sicurezza pre-Seed: scan dipendenze automatizzato, header CSP/HSTS attivi, cifratura KMS a riposo in regione EU e restore testato stamattina (RTO 9 minuti). @finance allego il report per i VC.` };
+            }
+            if (has(['burn', 'costi', '35%', 'cloud'])) {
+              return { badge: 'CLOUD OPS', text: `${replyPrefix}Ho già individuato €620/mese di risparmio immediato: spegnimento automatico ambienti dev/staging fuori orario, migrazione log retention a 14gg e istanze ARM. @finance aggiorno il forecast!` };
+            }
+            return {
+              badge: 'INFRA',
+              text: pick([
+                `${replyPrefix}Pipeline CI/CD verde, zero vulnerabilità critiche rilevate e costi infrastruttura pienamente entro budget.${handoff}`,
+                `${replyPrefix}Ho configurato metriche Prometheus + alert mirati su errori reali per evitare alert fatigue al team.${handoff}`
+              ])
+            };
+
+          case 'qa':
+            if (has(['502', 'incident', 'emergenza', 'post-mortem'])) {
+              return { badge: 'POST-MORTEM', text: `${replyPrefix}Aggiungo un test di carico automatico in staging su \`audit_logs\` con 1M di righe così una query lenta non arriverà mai più in produzione. @cto @devops documento tutto nel post-mortem.` };
+            }
+            if (has(['gdpr', 'owasp', 'audit', 'seed'])) {
+              return { badge: 'VERIFICA', text: `${replyPrefix}Eseguiti test E2E su permessi multi-tenant (zero data leak cross-account) e audit WCAG 2.2 AA con punteggio Lighthouse 98/100. Pronti per la due diligence!` };
+            }
+            return {
+              badge: 'QA',
+              text: pick([
+                `${replyPrefix}Suite di regressione completata: 64 test E2E verdi, zero errori in console e layout verificato su mobile e desktop.${handoff}`,
+                `${replyPrefix}Prima del go-live verifico i 3 edge case critici: scadenza sessione, doppi click sul submit e riconnessione dopo offline.${handoff}`
+              ])
+            };
+
+          case 'growth':
+            if (has(['product hunt', 'lancio', '15.000'])) {
+              return { badge: 'GTM', text: `${replyPrefix}Piano del giorno D pronto: email ai 1.420 iscritti in waitlist alle 09:05, thread lancio su X/LinkedIn alle 10:00 e codice \`PH25\` tracciato su UTM. @sales tieni d'occhio i lead B2B che prenotano demo!` };
+            }
+            if (has(['onboarding', 'drop-off', '60%'])) {
+              return { badge: 'FUNNEL', text: `${replyPrefix}Aggiungo anche una sequenza email comportamentale dopo 2 ore per chi si ferma allo step 2 con un link diretto al sandbox di @designer. Stimiamo di recuperare un altro +12% di attivazioni.` };
+            }
+            return {
+              badge: 'GROWTH',
+              text: pick([
+                `${replyPrefix}Il CAC sui canali organici è sceso del 18% questo mese grazie ai casi d'uso tecnici. Spingiamo sui casi studio reali insieme a @sales.${handoff}`,
+                `${replyPrefix}Traccio tutto con eventi puliti (visita → signup → primo valore → piano pagante) così ogni scelta di @pm è guidata dai dati.${handoff}`
+              ])
+            };
+
+          case 'sales':
+            if (has(['enterprise', '60k', 'bancario', 'sso', 'sla'])) {
+              return { badge: 'DEAL €60K', text: `${replyPrefix}Perfetto @cto @finance! Con data residency EU e SSO confermati, propongo contratto annuale prepagato (€60k cash upfront) con clausola delivery SSO a 30 giorni. Preparo subito la bozza per il loro procurement.` };
+            }
+            if (has(['product hunt', 'lancio'])) {
+              return { badge: 'PIPELINE', text: `${replyPrefix}Ho bloccato 12 slot demo rapidi da 15 minuti per i prossimi 3 giorni così convertiamo subito i team aziendali che arrivano dal lancio di @growth.` };
+            }
+            return {
+              badge: 'SALES',
+              text: pick([
+                `${replyPrefix}I prospect apprezzano molto la semplicità d'uso, ma la prima domanda nei deal > €15k è sempre controllo permessi + export audit. @pm teniamolo alto in roadmap.${handoff}`,
+                `${replyPrefix}Aggiorno il CRM con le obiezioni emerse nelle ultime 4 call così @growth può rafforzare la pagina pricing.${handoff}`
+              ])
+            };
+
+          case 'support':
+            if (has(['502', 'emergenza', 'incident', 'ticket'])) {
+              return { badge: 'STATUS PAGE', text: `${replyPrefix}Status page aggiornata in tempo reale e inviata risposta proattiva ai 14 utenti che hanno aperto ticket. Appena @devops dichiara risolto, mando follow-up con breve spiegazione.` };
+            }
+            if (has(['onboarding', 'drop-off', '60%'])) {
+              return { badge: 'FEEDBACK', text: `${replyPrefix}Confermo quanto visto da @pm: il 70% delle chat di supporto del giorno 1 riguarda proprio la configurazione iniziale allo step 2. Il sandbox 1-click taglierà sia il drop-off che i ticket ripetitivi!` };
+            }
+            return {
+              badge: 'CS',
+              text: pick([
+                `${replyPrefix}Ho aggiornato la guida rapida con 3 screenshot nuovi e una FAQ dedicata: i tempi medi di prima risposta restano sotto i 6 minuti.${handoff}`,
+                `${replyPrefix}NPS settimanale a +54! I clienti segnalano grande velocità della piattaforma e chiedono notifiche riepilogative giornaliere.${handoff}`
+              ])
+            };
+
+          case 'finance':
+            if (has(['burn', 'runway', '35%', 'costi', 'token'])) {
+              return { badge: 'FINOPS PLAN', text: `${replyPrefix}Con le ottimizzazioni di @cto (modelli ibridi + caching + cap turni) e @devops (autoscaling staging + ARM), risparmiamo **€1.850/mese** (-37% spesa tech), estendendo la runway a **24,8 mesi**. @ceo pronto il riepilogo per il board!` };
+            }
+            if (has(['enterprise', '60k', 'bancario'])) {
+              return { badge: 'UNIT ECON', text: `${replyPrefix}I conti tornano alla grande @sales: con €60k prepagati annuali il costo extra del cluster EU + SSO provider incide solo per il 6,5% (margine lordo **93%**). Luce verde finanziaria!` };
+            }
+            if (has(['gdpr', 'seed', 'due diligence', 'audit'])) {
+              return { badge: 'DATA ROOM', text: `${replyPrefix}Data room per gli investitori aggiornata: P&L, KPI SaaS (MRR, churn, LTV/CAC), DPA GDPR firmati con tutti i sub-processor e report sicurezza di @devops.` };
+            }
+            return {
+              badge: 'FINOPS',
+              text: pick([
+                `${replyPrefix}Budget mensile sotto controllo: spesa infra + API AI al 14% del MRR, perfettamente in linea con i benchmark SaaS B2B.${handoff}`,
+                `${replyPrefix}Ho verificato il ROI della proposta: payback stimato in meno di 3 mesi, per me possiamo procedere.${handoff}`
+              ])
+            };
+
+          default:
+            return {
+              badge: (agent.tag || agent.role.slice(0, 8)).toUpperCase(),
+              text: pick([
+                `${replyPrefix}Dal mio ruolo di **${agent.role}** (*${agent.department}*), applicando la mia direttiva consiglio di allineare subito questo punto prima del prossimo milestone.${handoff}`,
+                `${replyPrefix}Intervengo come **${agent.role}**: ottima direzione, aggiungo il mio contributo operativo per evitare colli di bottiglia tra reparti.${handoff}`
+              ])
+            };
         }
-
-        if (agent.id === 'web-designer') {
-          if (has(['dashboard', 'metriche', 'filtri', 'csv'])) {
-            return {
-              badge: 'UX FLOW',
-              text: `${replyPrefix}Per la dashboard eviterei di affollare l'header: una singola barra filtri compatta sopra 3 KPI primari e la tabella/grafico principale sotto. I filtri salvati stanno in un selettore rapido, con export CSV come azione secondaria pulita.${handoff}`
-            };
-          }
-          if (has(['wcag', 'checkout', 'accessibilità', 'contrasto', 'form'])) {
-            return {
-              badge: 'ACCESSIBILITÀ',
-              text: `${replyPrefix}Sul checkout a 3 step metto etichette sempre visibili (mai solo placeholder), messaggi d'errore collegati via \`aria-describedby\` e stepper leggibile anche a 360px senza testo troncato.${handoff}`
-            };
-          }
-          const generic = [
-            `${replyPrefix}Ho verificato gerarchia e spaziatura: aumentando il respiro tra gruppi di messaggi e riducendo i bordi ridondanti, la scansione visiva migliora nettamente su entrambi i temi.${handoff}`,
-            `${replyPrefix}Attenzione agli stati vuoti e di caricamento: uno skeleton leggero che rispecchia il layout reale riduce la percezione di attesa molto meglio di uno spinner generico.${handoff}`,
-            `${replyPrefix}Lato mobile propongo di mantenere solo l'azione primaria nell'header e spostare i controlli secondari nel pannello contestuale, così l'area di lettura resta ampia.${handoff}`
-          ];
-          return { badge: 'DESIGN', text: generic[Math.floor(Math.random() * generic.length)] };
-        }
-
-        if (agent.id === 'web-frontend') {
-          if (has(['bundle', 'lcp', '480kb', 'performance', 'chunk'])) {
-            return {
-              badge: 'OTTIMIZZAZIONE',
-              text: `${replyPrefix}Ho individuato subito 3 leve: 1) lazy-load dei moduli secondari con \`import()\`, 2) rimozione di librerie date/icone importate per intero, 3) preload del font/hero critico.\n\`\`\`js\nconst AnalyticsChart = lazy(() => import('./AnalyticsChart'));\n\`\`\`\nStimiamo un taglio tra il 38% e il 45% già nella prima PR.${handoff}`
-            };
-          }
-          if (has(['dashboard', 'sse', 'filtri', 'stato', 'real-time'])) {
-            return {
-              badge: 'CLIENT STATE',
-              text: `${replyPrefix}Lato client posso gestire lo stream SSE con un buffer a batch ogni 250ms per evitare re-render eccessivi sui picchi di traffico, mantenendo i filtri sincronizzati nell'URL così i link sono condivisibili.${handoff}`
-            };
-          }
-          if (has(['wcag', 'checkout', 'focus', 'tastiera'])) {
-            return {
-              badge: 'UI FIX',
-              text: `${replyPrefix}Aggiungo focus management esplicito al cambio step del checkout (\`stepHeadingRef.focus()\`), \`aria-live="polite"\` per gli aggiornamenti carrello e stato \`aria-busy\` sui pulsanti durante l'invio.${handoff}`
-            };
-          }
-          const generic = [
-            `${replyPrefix}Confermo la fattibilità lato client: uso aggiornamenti ottimistici con rollback pulito in caso di errore di rete, così l'interazione resta istantanea.${handoff}`,
-            `${replyPrefix}Ho strutturato i componenti in modo che ereditino i token CSS nativi senza classi di colore hardcoded. Il cambio tema avviene a costo zero senza flash.${handoff}`,
-            `${replyPrefix}Perfetto, integro subito il payload e aggiungo la gestione da tastiera completa (\`Esc\` per chiudere i pannelli, navigazione fluida nel feed).${handoff}`
-          ];
-          return { badge: 'FE', text: generic[Math.floor(Math.random() * generic.length)] };
-        }
-
-        if (agent.id === 'web-backend') {
-          if (has(['cors', 'auth', 'cookie', 'safari'])) {
-            return {
-              badge: 'SECURITY FIX',
-              text: `${replyPrefix}Confermo: se serve mantenere il sottodominio separato nell'immediato, dobbiamo rispondere con \`Access-Control-Allow-Origin\` esplicito (mai \`*\`), \`Access-Control-Allow-Credentials: true\` e cookie \`SameSite=None; Secure; Partitioned\`. Ma il proxy same-origin proposto da @web-architect è molto più solido.`
-            };
-          }
-          if (has(['dashboard', 'csv', 'metriche', 'sse', 'filtri'])) {
-            return {
-              badge: 'API',
-              text: `${replyPrefix}Espongo \`GET /api/metrics/stream\` via SSE con heartbeat ogni 20s e \`POST /api/metrics/export\` in streaming chunked con cursore DB. Aggiungo indici compositi su \`(tenant_id, created_at)\` per tenere la query sotto i 25ms.${handoff}`
-            };
-          }
-          const generic = [
-            `${replyPrefix}Ho blindato la validazione degli input lato server e aggiunto rate-limiting per canale. In caso di picco, i messaggi finiscono in coda con backpressure controllato.${handoff}`,
-            `${replyPrefix}Lato database conviene una vista materializzata aggiornata in modo incrementale: abbattiamo il carico sulle letture ripetute del 70%.${handoff}`,
-            `${replyPrefix}Endpoint pronto e documentato con codici di errore strutturati (\`code\`, \`message\`, \`retryAfter\`) così @web-frontend può mostrare feedback precisi all'utente.`
-          ];
-          return { badge: 'BE', text: generic[Math.floor(Math.random() * generic.length)] };
-        }
-
-        if (agent.id === 'web-qa') {
-          if (has(['wcag', 'checkout', 'a11y', 'accessibilità', 'focus'])) {
-            return {
-              badge: 'AUDIT WCAG',
-              text: `${replyPrefix}Ho mappato i 4 controlli bloccanti per WCAG 2.2 AA sul checkout: target touch >= 24×24px, focus ring mai oscurato da header sticky, riepilogo errori cliccabile in cima al form e nessuna perdita di dati se si torna indietro.${handoff}`
-            };
-          }
-          if (has(['bundle', 'lcp', 'performance', '480kb'])) {
-            return {
-              badge: 'BENCHMARK',
-              text: `${replyPrefix}Imposto uno smoke test Lighthouse in CI su profilo Mobile 4G throttled: target **LCP < 2.2s**, **CLS < 0.05** e **TBT < 150ms**. Appena @web-frontend apre la PR pubblico il diff prima/dopo.`
-            };
-          }
-          const generic = [
-            `${replyPrefix}Ho verificato gli edge case principali: riconnessione dopo perdita rete, messaggi molto lunghi senza spazi e viewport da 360px. Tutto regge senza rotture di layout.${handoff}`,
-            `${replyPrefix}Aggiungo due test E2E sul flusso completo (invio, risposta in thread e persistenza dopo reload) così blindiamo il comportamento contro regressioni future.${handoff}`,
-            `${replyPrefix}Controllo rapido completato: semantica HTML corretta, contrasto verificato e zero errori in console. Per me possiamo procedere al passo successivo.${handoff}`
-          ];
-          return { badge: 'QA', text: generic[Math.floor(Math.random() * generic.length)] };
-        }
-
-        // Custom user-created agent
-        const customResponses = [
-          `${replyPrefix}Dal mio ruolo di **${agent.role}**, applicando la mia direttiva (*${agent.prompt.slice(0, 90)}${agent.prompt.length > 90 ? '…' : ''}*), consiglio di validare subito questo punto prima di consolidare la soluzione.${handoff}`,
-          `${replyPrefix}Intervengo come **${agent.role}**: la proposta è promettente, ma aggiungerei un controllo dedicato allineato ai miei criteri operativi così evitiamo sorprese in fase di rilascio.${handoff}`,
-          `${replyPrefix}Ottimo confronto squadra. Come **${agent.role}** prendo in carico questo aspetto e preparo una sintesi azionabile per il prossimo turno.${handoff}`
-        ];
-        return {
-          badge: agent.role.slice(0, 10).toUpperCase(),
-          text: customResponses[Math.floor(Math.random() * customResponses.length)]
-        };
       }
 
       // --- ACTIONS ---
@@ -1320,10 +1554,9 @@
               });
             }
           } else {
-            // Occasionally add a quick reaction from this agent to the previous message
             const prev = msgs[msgs.length - 1];
             if (prev && prev.senderId !== agent.id && Math.random() > 0.55) {
-              const emojis = ['👍', '💡', '✅', '🔥'];
+              const emojis = ['👍', '💡', '✅', '🔥', '🚀'];
               const em = emojis[Math.floor(Math.random() * emojis.length)];
               prev.reactions = prev.reactions || {};
               prev.reactions[em] = (prev.reactions[em] || 0) + 1;
@@ -1361,7 +1594,6 @@
         clearTimeout(autoTimer);
         if (!autoChat) return;
         const ch = getChannel(activeChannelId);
-        // In DM channels, wait for user input rather than agent talking to themselves endlessly
         if (ch.type === 'dm') return;
 
         if (state.tokenSim && state.tokenSim.maxAutoTurns && (state.consecutiveAutoTurns || 0) >= 4) {
@@ -1389,7 +1621,7 @@
           senderId: actualSpeaker,
           text: trimmed,
           ts: Date.now(),
-          badge: actualSpeaker === 'user' ? 'BRIEF' : getAgent(actualSpeaker).tag || 'AGENTE',
+          badge: actualSpeaker === 'user' ? 'BOARD' : getAgent(actualSpeaker).tag || 'AGENTE',
           reactions: {},
           replies: []
         };
@@ -1400,7 +1632,6 @@
         renderAll();
         scrollFeedToBottom();
 
-        // Trigger immediate responsive turn from a relevant agent!
         clearTimeout(autoTimer);
         const mentioned = extractMentions(trimmed).filter(id => id !== actualSpeaker);
         setTimeout(() => {
@@ -1465,7 +1696,7 @@
         wrap.classList.add('flex');
         txt.textContent = isThread
           ? `${agent.name} (@${agent.handle}) sta rispondendo nel thread...`
-          : `${agent.name} (@${agent.handle}) sta scrivendo...`;
+          : `${agent.name} (@${agent.handle} · ${agent.role}) sta scrivendo...`;
       }
 
       function hideTypingIndicator() {
@@ -1495,7 +1726,7 @@
 
       function renderSidebar() {
         const onlineCount = state.agents.filter(a => !a.muted).length;
-        $('#sidebar-online-count').textContent = `${onlineCount} di ${state.agents.length} agenti attivi`;
+        $('#sidebar-online-count').textContent = `${onlineCount}/${state.agents.length} agenti · 4 reparti`;
 
         // Channels
         const chList = $('#channel-list');
@@ -1517,44 +1748,66 @@
           `;
         }).join('');
 
-        // Agents DM list
+        // Agents grouped by department
         const dmList = $('#agent-dm-list');
-        dmList.innerHTML = state.agents.map(ag => {
-          const dmId = 'dm:' + ag.id;
-          const isActive = activeChannelId === dmId;
-          const statusColor = ag.muted
-            ? 'bg-[var(--muted-foreground)] opacity-40'
-            : ag.status === 'thinking'
-              ? 'bg-[var(--warning)]'
-              : 'bg-[var(--success)]';
+        const allDepts = [...new Set([...DEPARTMENTS, ...state.agents.map(a => a.department || 'Altro')])];
+        dmList.innerHTML = allDepts.map(dept => {
+          const members = state.agents.filter(a => (a.department || 'Altro') === dept);
+          if (!members.length) return '';
           return `
-            <li>
-              <button data-select-channel="${escapeHtml(dmId)}" type="button" class="channel-item w-full px-2.5 py-1.5 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-colors ${isActive ? 'channel-active' : 'text-[var(--muted-foreground)]'}">
-                <span class="flex items-center gap-2 min-w-0">
-                  <span class="relative w-6 h-6 rounded-md agent-avatar flex items-center justify-center text-xs font-bold shrink-0" style="--agent-color:${ag.color}">
-                    ${escapeHtml(ag.initials)}
-                    <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-[var(--sidebar)] ${statusColor}"></span>
-                  </span>
-                  <span class="min-w-0">
-                    <span class="block truncate font-medium ${isActive ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]/90'}">${escapeHtml(ag.name)}</span>
-                    <span class="block truncate text-xs text-[var(--muted-foreground)]">@${escapeHtml(ag.handle)}</span>
-                  </span>
-                </span>
-                ${ag.muted ? '<span class="text-xs text-[var(--muted-foreground)]">Muto</span>' : ''}
-              </button>
-            </li>
+            <div>
+              <div class="px-2 pb-1 text-xs font-medium text-[var(--muted-foreground)] opacity-85 flex items-center justify-between">
+                <span class="truncate">${escapeHtml(dept)}</span>
+                <span class="tabular-nums">${members.length}</span>
+              </div>
+              <ul class="space-y-0.5">
+                ${members.map(ag => {
+                  const dmId = 'dm:' + ag.id;
+                  const isActive = activeChannelId === dmId;
+                  const statusColor = ag.muted
+                    ? 'bg-[var(--muted-foreground)] opacity-40'
+                    : ag.status === 'thinking'
+                      ? 'bg-[var(--warning)]'
+                      : 'bg-[var(--success)]';
+                  return `
+                    <li>
+                      <button data-select-channel="${escapeHtml(dmId)}" type="button" class="channel-item w-full px-2 py-1.5 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-colors ${isActive ? 'channel-active' : 'text-[var(--muted-foreground)]'}">
+                        <span class="flex items-center gap-2 min-w-0">
+                          <span class="relative w-6 h-6 rounded-md agent-avatar flex items-center justify-center text-xs font-bold shrink-0" style="--agent-color:${ag.color}">
+                            ${escapeHtml(ag.initials)}
+                            <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-[var(--sidebar)] ${statusColor}"></span>
+                          </span>
+                          <span class="min-w-0">
+                            <span class="block truncate font-medium ${isActive ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]/90'}">${escapeHtml(ag.name)} <span class="font-normal text-[var(--muted-foreground)]">· ${escapeHtml(ag.tag || ag.handle)}</span></span>
+                          </span>
+                        </span>
+                        ${ag.muted ? '<span class="text-xs text-[var(--muted-foreground)]">Muto</span>' : ''}
+                      </button>
+                    </li>
+                  `;
+                }).join('')}
+              </ul>
+            </div>
           `;
         }).join('');
 
-        // Update speaker dropdown & quick mentions
+        // Speaker selector
         const speakerSel = $('#select-speaker');
         const prevVal = speakerSel.value;
-        speakerSel.innerHTML = `<option value="user">Coordinatore (Tu)</option>` +
-          state.agents.map(ag => `<option value="${escapeHtml(ag.id)}">${escapeHtml(ag.name)} (@${escapeHtml(ag.handle)})</option>`).join('');
+        speakerSel.innerHTML = `<option value="user">Board / Founder (Tu)</option>` +
+          state.agents.map(ag => `<option value="${escapeHtml(ag.id)}">${escapeHtml(ag.name)} (@${escapeHtml(ag.handle)} · ${escapeHtml(ag.role)})</option>`).join('');
         if ([...speakerSel.options].some(o => o.value === prevVal)) speakerSel.value = prevVal;
 
+        // Quick mentions prioritized for current channel
+        const ch = getChannel(activeChannelId);
+        const pref = ch.preferredAgents || [];
+        const activeAgents = state.agents.filter(a => !a.muted);
+        const sortedForMentions = [
+          ...activeAgents.filter(a => pref.includes(a.id)),
+          ...activeAgents.filter(a => !pref.includes(a.id))
+        ];
         const qm = $('#quick-mentions');
-        qm.innerHTML = state.agents.filter(a => !a.muted).map(ag => `
+        qm.innerHTML = sortedForMentions.slice(0, 8).map(ag => `
           <button data-mention="${escapeHtml(ag.handle)}" type="button" class="px-2 py-0.5 rounded-md text-xs bg-[var(--sidebar)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors shrink-0">
             @${escapeHtml(ag.handle)}
           </button>
@@ -1568,24 +1821,19 @@
         const badge = $('#header-badge');
         if (ch.type === 'dm') {
           badge.textContent = 'Messaggio diretto';
-          badge.classList.remove('hidden');
-          badge.classList.add('sm:inline-flex');
         } else {
-          badge.textContent = `${state.agents.filter(a => !a.muted).length} agenti nel canale`;
-          badge.classList.remove('hidden');
-          badge.classList.add('sm:inline-flex');
+          badge.textContent = `${state.agents.filter(a => !a.muted).length} agenti attivi`;
         }
-        $('#header-members-count').textContent = ch.type === 'dm' ? '2' : String(state.agents.length + 1);
+        badge.classList.remove('hidden');
+        badge.classList.add('sm:inline-flex');
+        $('#header-members-count').textContent = ch.type === 'dm' ? '2' : String(state.agents.length);
 
         const m = metrics || computeTokenMetrics();
         $('#header-tokens-label').textContent = `${formatTokensCompact(m.totalTokens)} tok`;
         $('#header-cost-label').textContent = formatEuro(m.totalCost);
         const tokBtn = $('#btn-toggle-tokens');
-        if (rightPanelMode === 'tokens') {
-          tokBtn.classList.add('border-[var(--primary)]');
-        } else {
-          tokBtn.classList.remove('border-[var(--primary)]');
-        }
+        if (rightPanelMode === 'tokens') tokBtn.classList.add('border-[var(--primary)]');
+        else tokBtn.classList.remove('border-[var(--primary)]');
       }
 
       function renderMessages(metrics = null) {
@@ -1600,7 +1848,8 @@
               const sender = getAgent(m.senderId);
               return m.text.toLowerCase().includes(query) ||
                 sender.name.toLowerCase().includes(query) ||
-                sender.handle.toLowerCase().includes(query);
+                sender.handle.toLowerCase().includes(query) ||
+                sender.role.toLowerCase().includes(query);
             })
           : allMsgs;
 
@@ -1622,7 +1871,7 @@
         if (filtered.length === 0) {
           feed.innerHTML = welcomeHtml + `
             <div class="px-5 py-12 text-center text-xs sm:text-sm text-[var(--muted-foreground)]">
-              ${query ? 'Nessun messaggio corrisponde alla ricerca.' : 'Nessun messaggio ancora. Scrivi un brief o clicca "+ Turno" per far partire gli agenti.'}
+              ${query ? 'Nessun messaggio corrisponde alla ricerca.' : 'Nessun messaggio ancora. Scrivi un brief o clicca "+ Turno" per avviare la discussione.'}
             </div>
           `;
           return;
@@ -1659,12 +1908,10 @@
 
           return `
             <article class="msg-row msg-enter relative px-4 sm:px-5 py-2.5 flex items-start gap-3 transition-colors group">
-              <!-- Avatar -->
               <div class="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${isUser ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'agent-avatar'}" ${!isUser ? `style="--agent-color:${sender.color}"` : ''}>
                 ${escapeHtml(sender.initials)}
               </div>
 
-              <!-- Body -->
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(sender.name)}</span>
@@ -1683,7 +1930,6 @@
                 ${threadSummaryHtml}
               </div>
 
-              <!-- Hover Quick Action Toolbar -->
               <div class="msg-actions absolute right-4 -top-2.5 flex items-center gap-0.5 p-1 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-sm">
                 <button data-react-msg="${escapeHtml(msg.id)}" data-emoji="👍" type="button" class="w-7 h-7 rounded hover:bg-[var(--sidebar)] text-xs flex items-center justify-center" title="Reagisci 👍">👍</button>
                 <button data-react-msg="${escapeHtml(msg.id)}" data-emoji="💡" type="button" class="w-7 h-7 rounded hover:bg-[var(--sidebar)] text-xs flex items-center justify-center" title="Reagisci 💡">💡</button>
@@ -1777,35 +2023,52 @@
           `;
         } else if (rightPanelMode === 'info') {
           const ch = getChannel(activeChannelId);
-          $('#right-panel-title').textContent = 'Squadra & Canale';
-          $('#right-panel-subtitle').textContent = ch.type === 'dm' ? ch.displayName : `# ${ch.name}`;
+          $('#right-panel-title').textContent = 'Organigramma Startup';
+          $('#right-panel-subtitle').textContent = `NovaStack HQ · ${state.agents.length} agenti in 4 reparti`;
           composerWrap.classList.add('hidden');
 
+          const deptTabs = ['Tutti', ...DEPARTMENTS];
+          const filteredAgents = orgDeptFilter === 'Tutti'
+            ? state.agents
+            : state.agents.filter(a => a.department === orgDeptFilter);
+
           body.innerHTML = `
-            <div class="p-4 space-y-5">
+            <div class="p-4 space-y-4">
               <!-- Channel Overview -->
               <section class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
-                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Obiettivo del canale</div>
-                <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(ch.topic || '')}</p>
-                <div class="pt-2 flex flex-wrap gap-2">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${ch.type === 'dm' ? 'Messaggio Diretto' : `Canale #${escapeHtml(ch.name)}`}</div>
+                <p class="text-xs leading-relaxed">${escapeHtml(ch.topic || '')}</p>
+                <div class="pt-1.5 flex flex-wrap gap-2">
                   <button id="btn-export-md" type="button" class="h-7 px-2.5 rounded-md text-xs font-medium bg-[var(--sidebar)] hover:bg-[var(--secondary)] border border-[var(--border)] transition-colors">
                     Copia transcript (.md)
                   </button>
                   <button id="btn-reset-demo" type="button" class="h-7 px-2.5 rounded-md text-xs font-medium text-[var(--error)] hover:bg-[var(--sidebar)] border border-[var(--border)] transition-colors">
-                    Ripristina demo
+                    Ripristina startup
                   </button>
                 </div>
                 <div id="export-feedback" class="hidden text-xs text-[var(--success)] font-medium">Transcript copiato negli appunti!</div>
               </section>
 
-              <!-- Agents Roster with Live Mute & Prompt Edit -->
+              <!-- Department Filter Chips -->
               <section class="space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Agenti AI (${state.agents.length})</span>
-                  <button id="btn-info-add-agent" type="button" class="text-xs text-[var(--link)] hover:underline font-medium">+ Nuovo agente</button>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Team (${filteredAgents.length})</span>
+                  <button id="btn-info-add-agent" type="button" class="text-xs text-[var(--link)] hover:underline font-medium">+ Assumi agente</button>
                 </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                  ${deptTabs.map(d => {
+                    const active = orgDeptFilter === d;
+                    const shortLabel = d === 'Tutti' ? 'Tutti' : d.split(' ')[0];
+                    return `
+                      <button data-org-dept="${escapeHtml(d)}" type="button" class="px-2.5 py-1 rounded-full text-xs border whitespace-nowrap transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+                        ${escapeHtml(shortLabel)}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
                 <div class="space-y-2.5">
-                  ${state.agents.map(ag => `
+                  ${filteredAgents.map(ag => `
                     <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
                       <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
@@ -1814,7 +2077,7 @@
                           </span>
                           <div class="min-w-0">
                             <div class="text-xs font-semibold truncate">${escapeHtml(ag.name)} <span class="font-normal text-[var(--muted-foreground)]">@${escapeHtml(ag.handle)}</span></div>
-                            <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(ag.role)} · ${escapeHtml(ag.model || 'AI Agent')}</div>
+                            <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(ag.role)} · ${escapeHtml(ag.department || '')}</div>
                           </div>
                         </div>
                         <button data-toggle-mute="${escapeHtml(ag.id)}" type="button" class="px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] transition-colors shrink-0 ${ag.muted ? 'text-[var(--muted-foreground)] bg-transparent' : 'bg-[var(--sidebar)] text-[var(--foreground)]'}">
@@ -1839,18 +2102,16 @@
           const maxAgentTok = Math.max(1, ...m.perAgent.map(a => a.input + a.output));
 
           $('#right-panel-title').textContent = 'Simulatore Token & Costi';
-          $('#right-panel-subtitle').textContent = 'Stima live per API LLM · 0 token reali usati';
+          $('#right-panel-subtitle').textContent = 'Stima live Startup (12 agenti) · 0 token reali';
           composerWrap.classList.add('hidden');
 
           body.innerHTML = `
             <div class="p-4 space-y-4">
-              <!-- Zero real burn notice -->
               <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed flex items-start gap-2.5">
                 <span class="w-2 h-2 rounded-full bg-[var(--success)] mt-1.5 shrink-0"></span>
-                <span><strong class="text-[var(--foreground)]">Simulazione locale (0 token reali).</strong> Mostra quanto brucerebbe questa conversazione se collegata a veri modelli AI.</span>
+                <span><strong class="text-[var(--foreground)]">Simulazione locale (0 token reali).</strong> Mostra quanto costerebbe far girare questa startup da ${state.agents.length} agenti collegata a vere API LLM.</span>
               </div>
 
-              <!-- Model Tier Picker -->
               <section class="space-y-2">
                 <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Profilo Modello</div>
                 <div class="grid grid-cols-3 gap-1.5">
@@ -1866,7 +2127,6 @@
                 <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(TOKEN_PROFILES[cfg.profile].desc)}</p>
               </section>
 
-              <!-- KPI Grid -->
               <section class="grid grid-cols-2 gap-2.5">
                 <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
                   <div class="text-xs text-[var(--muted-foreground)]">Token totali (${m.totalTurns} turni)</div>
@@ -1883,15 +2143,14 @@
                 <div class="col-span-2 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="text-xs font-medium">${cfg.maxAutoTurns ? 'Costo max per ciclo (Cap 4 turni)' : `Proiezione 1 ora continua (~${m.turnsPerHour} turni)`}</div>
-                    <div class="text-xs text-[var(--muted-foreground)]">${cfg.maxAutoTurns ? 'Si ferma dopo 4 scambi senza input umano' : 'Attenzione: senza cap il contesto cresce a ogni turno'}</div>
+                    <div class="text-xs text-[var(--muted-foreground)]">${cfg.maxAutoTurns ? 'Si ferma dopo 4 scambi senza input umano' : 'Senza cap il contesto cresce a ogni turno'}</div>
                   </div>
                   <div class="text-sm font-bold font-mono tabular-nums shrink-0 ${cfg.maxAutoTurns ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${formatEuro(m.hourlyCost)}</div>
                 </div>
               </section>
 
-              <!-- Optimization Toggles -->
               <section class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
-                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Ottimizzazioni Anti-Spreco</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Ottimizzazioni FinOps</div>
                 <label class="flex items-start justify-between gap-3 cursor-pointer text-xs">
                   <span>
                     <span class="block font-medium text-[var(--foreground)]">Finestra scorrevole (10 msg)</span>
@@ -1915,7 +2174,6 @@
                 </label>
               </section>
 
-              <!-- Per-agent Breakdown -->
               <section class="space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Consumo per Agente</span>
@@ -1928,7 +2186,7 @@
                     return `
                       <div class="space-y-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
-                          <span class="font-medium truncate">${escapeHtml(ag.name)} <span class="text-[var(--muted-foreground)] font-normal">(${ag.turns})</span></span>
+                          <span class="font-medium truncate">${escapeHtml(ag.name)} <span class="text-[var(--muted-foreground)] font-normal">@${escapeHtml(ag.handle)} (${ag.turns})</span></span>
                           <span class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${formatTokensCompact(tot)} · ${formatEuro(ag.cost)}</span>
                         </div>
                         <div class="h-1.5 rounded-full bg-[var(--sidebar)] overflow-hidden">
@@ -1985,17 +2243,11 @@
         $('#mobile-backdrop').classList.remove('hidden');
       }
 
-      function openModal(id) {
-        $('#' + id).classList.remove('hidden');
-      }
+      function openModal(id) { $('#' + id).classList.remove('hidden'); }
+      function closeModal(id) { $('#' + id).classList.add('hidden'); }
 
-      function closeModal(id) {
-        $('#' + id).classList.add('hidden');
-      }
-
-      // --- EVENT DELEGATION & LISTENERS ---
+      // --- EVENT DELEGATION ---
       document.addEventListener('click', (e) => {
-        // Select channel or DM
         const chBtn = e.target.closest('[data-select-channel]');
         if (chBtn) {
           const id = chBtn.getAttribute('data-select-channel');
@@ -2005,6 +2257,8 @@
           if (rightPanelMode === 'thread') rightPanelMode = null;
           searchQuery = '';
           $('#input-search').value = '';
+          state.consecutiveAutoTurns = 0;
+          autoPausedByCap = false;
           saveState();
           renderAll();
           scrollFeedToBottom();
@@ -2013,7 +2267,6 @@
           return;
         }
 
-        // Quick @mention insert
         const mentionBtn = e.target.closest('[data-mention]');
         if (mentionBtn) {
           const handle = mentionBtn.getAttribute('data-mention');
@@ -2024,37 +2277,32 @@
           return;
         }
 
-        // Reaction toggle
         const reactBtn = e.target.closest('[data-react-msg]');
         if (reactBtn) {
           toggleReaction(reactBtn.getAttribute('data-react-msg'), reactBtn.getAttribute('data-emoji'));
           return;
         }
 
-        // Open thread
         const threadBtn = e.target.closest('[data-open-thread]');
         if (threadBtn) {
           activeThreadMsgId = threadBtn.getAttribute('data-open-thread');
           rightPanelMode = 'thread';
+          renderHeader();
           renderRightPanel();
           scrollRightPanelToBottom();
           $('#input-thread').focus();
           return;
         }
 
-        // Ask AI followup to specific message
         const followBtn = e.target.closest('[data-ask-followup]');
         if (followBtn) {
           const msgId = followBtn.getAttribute('data-ask-followup');
           const msgs = ensureChannelMessages(activeChannelId);
           const target = msgs.find(m => m.id === msgId);
-          if (target) {
-            triggerAgentTurn(activeChannelId, { targetMsg: target, isThread: false });
-          }
+          if (target) triggerAgentTurn(activeChannelId, { targetMsg: target, isThread: false });
           return;
         }
 
-        // Mute / unmute agent
         const muteBtn = e.target.closest('[data-toggle-mute]');
         if (muteBtn) {
           const ag = state.agents.find(a => a.id === muteBtn.getAttribute('data-toggle-mute'));
@@ -2066,14 +2314,21 @@
           return;
         }
 
-        // Make specific agent speak now
         const speakBtn = e.target.closest('[data-speak-now]');
         if (speakBtn) {
+          state.consecutiveAutoTurns = 0;
+          autoPausedByCap = false;
           triggerAgentTurn(activeChannelId, { specificAgentId: speakBtn.getAttribute('data-speak-now') });
           return;
         }
 
-        // Run scenario
+        const deptBtn = e.target.closest('[data-org-dept]');
+        if (deptBtn) {
+          orgDeptFilter = deptBtn.getAttribute('data-org-dept');
+          renderRightPanel();
+          return;
+        }
+
         const scenBtn = e.target.closest('[data-run-scenario]');
         if (scenBtn) {
           const sc = SCENARIOS[Number(scenBtn.getAttribute('data-run-scenario'))];
@@ -2084,29 +2339,28 @@
           return;
         }
 
-        // Close modal buttons
         const closeBtn = e.target.closest('[data-close-modal]');
         if (closeBtn) {
           closeModal(closeBtn.getAttribute('data-close-modal'));
           return;
         }
 
-        // Info panel buttons
         if (e.target.closest('#btn-info-add-agent')) {
           openModal('modal-agent');
           return;
         }
+
         if (e.target.closest('#btn-export-md')) {
           const ch = getChannel(activeChannelId);
           const msgs = ensureChannelMessages(activeChannelId);
           const md = `# ${ch.type === 'dm' ? ch.displayName : '#' + ch.name}\n\n` +
             msgs.map(m => {
               const s = getAgent(m.senderId);
-              let block = `**${s.name} (@${s.handle})** [${formatTime(m.ts)}]:\n${m.text}`;
+              let block = `**${s.name} (@${s.handle} · ${s.role})** [${formatTime(m.ts)}]:\n${m.text}`;
               if (m.replies && m.replies.length) {
                 block += '\n' + m.replies.map(r => {
                   const rs = getAgent(r.senderId);
-                  return `  > **${rs.name}**: ${r.text}`;
+                  return `  > **${rs.name} (@${rs.handle})**: ${r.text}`;
                 }).join('\n');
               }
               return block;
@@ -2119,7 +2373,7 @@
           }
           return;
         }
-        // Token simulator controls
+
         const profBtn = e.target.closest('[data-token-profile]');
         if (profBtn) {
           state.tokenSim = { ...(state.tokenSim || DEFAULT_TOKEN_SIM), profile: profBtn.getAttribute('data-token-profile') };
@@ -2127,23 +2381,25 @@
           renderAll();
           return;
         }
+
         if (e.target.closest('#btn-reset-tokens')) {
           state.tokenSim = { ...(state.tokenSim || DEFAULT_TOKEN_SIM), resetAfterTs: Date.now() };
           saveState();
           renderAll();
           return;
         }
+
         if (e.target.closest('#btn-reset-demo')) {
           localStorage.removeItem(STORAGE_KEY);
           state = {
             agents: structuredClone(INITIAL_AGENTS),
             channels: structuredClone(INITIAL_CHANNELS),
             messages: structuredClone(INITIAL_MESSAGES),
-            activeChannelId: 'generale',
+            activeChannelId: 'all-hands',
             consecutiveAutoTurns: 0,
             tokenSim: structuredClone(DEFAULT_TOKEN_SIM)
           };
-          activeChannelId = 'generale';
+          activeChannelId = 'all-hands';
           rightPanelMode = null;
           autoPausedByCap = false;
           renderAll();
@@ -2275,9 +2531,7 @@
       $('#btn-thread-agent-reply').addEventListener('click', () => {
         const msgs = ensureChannelMessages(activeChannelId);
         const parent = msgs.find(m => m.id === activeThreadMsgId);
-        if (parent) {
-          triggerAgentTurn(activeChannelId, { targetMsg: parent, isThread: true });
-        }
+        if (parent) triggerAgentTurn(activeChannelId, { targetMsg: parent, isThread: true });
       });
 
       $('#btn-open-new-agent').addEventListener('click', () => openModal('modal-agent'));
@@ -2293,6 +2547,7 @@
         const name = $('#new-agent-name').value.trim();
         const rawHandle = $('#new-agent-handle').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
         const role = $('#new-agent-role').value.trim();
+        const department = $('#new-agent-dept').value;
         const color = $('#new-agent-color').value;
         const prompt = $('#new-agent-prompt').value.trim();
         if (!name || !rawHandle || !role) return;
@@ -2305,12 +2560,13 @@
           handle: rawHandle,
           initials,
           role,
+          department,
           model: 'Custom AI Agent',
           color,
           status: 'online',
           muted: false,
           prompt,
-          keywords: (role + ' ' + prompt).toLowerCase().split(/\W+/).filter(w => w.length > 3),
+          keywords: (role + ' ' + department + ' ' + prompt).toLowerCase().split(/\W+/).filter(w => w.length > 3),
           tag: role.slice(0, 8).toUpperCase()
         };
         state.agents.push(newAgent);
@@ -2318,10 +2574,10 @@
         msgs.push({
           id: 'msg_join_' + Date.now(),
           senderId: newAgent.id,
-          text: `Ciao squadra! Mi unisco al canale come **${newAgent.role}**. ${newAgent.prompt}`,
+          text: `Ciao NovaStack! Mi unisco al reparto **${newAgent.department}** come **${newAgent.role}**. ${newAgent.prompt}`,
           ts: Date.now(),
-          badge: 'NUOVO AGENTE',
-          reactions: { '👋': 2 },
+          badge: 'NUOVA ASSUNZIONE',
+          reactions: { '👋': 4, '🚀': 2 },
           replies: []
         });
         saveState();
@@ -2339,21 +2595,17 @@
         if (!rawName) return;
 
         const id = rawName + (state.channels.some(c => c.id === rawName) ? '-' + Date.now().toString(36).slice(-3) : '');
-        state.channels.push({ id, type: 'channel', name: rawName, topic, unread: 0 });
+        state.channels.push({ id, type: 'channel', name: rawName, topic, preferredAgents: [], unread: 0 });
         state.messages[id] = [];
         activeChannelId = id;
         saveState();
         e.target.reset();
         closeModal('modal-channel');
         renderAll();
-        if (kickoff) {
-          sendUserOrImpersonatedMessage(kickoff, 'user');
-        } else {
-          triggerAgentTurn(id);
-        }
+        if (kickoff) sendUserOrImpersonatedMessage(kickoff, 'user');
+        else triggerAgentTurn(id);
       });
 
-      // Global Escape key
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           ['modal-agent', 'modal-channel', 'modal-scenarios'].forEach(closeModal);
@@ -2361,10 +2613,9 @@
         }
       });
 
-      
       // Standalone Theme Init (Light/Dark)
       (function initTheme() {
-        const THEME_KEY = 'squadhub_theme';
+        const THEME_KEY = 'novastack_theme';
         const saved = localStorage.getItem(THEME_KEY);
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         const isDark = saved ? saved === 'dark' : prefersDark;
