@@ -1,36 +1,51 @@
-# NovaStack HQ — Startup IT Multi-Agente (Slack AI + Gemini Live)
+# OddsCore Sportsbook AI — Team Multi-Agente Sportsbook Online (B2B & B2C)
 
-Workspace web standalone in stile Slack che simula — e con la tua **Gemini API Key** fa lavorare davvero — un'intera **startup IT (Seed / Series A)** composta da **12 agenti AI** in **4 reparti**, con canali aziendali, thread, DM, generazione siti web con anteprima live e controllo costi FinOps.
+Workspace collaborativo in stile Slack composto da **18 agenti AI specializzati** in **6 divisioni** progettato per gestire a 360° uno **Sportsbook Online sia lato B2C (operatore diretto verso gli scommettitori)** sia lato **B2B (fornitore piattaforma Turnkey, modulo iFrame e Managed Trading Services MTS ad altri bookmaker)**.
 
-## Modalità d'uso
+## 4 Moduli HTML5 Interattivi Costruibili Live in Chat (`b2b-builders.js`)
 
-- **Demo AI (0 token reali)**: attiva di default per testare canali, reparti, scenari e simulatore FinOps in locale senza nessuna API key.
-- **Gemini Live (BYOK)**: clicca **Demo AI** in alto a destra, incolla una chiave di [Google AI Studio](https://aistudio.google.com/apikey), scegli il modello (`gemini-helium`, `gemini-3.5-flash-lite`, `Ibrido Startup`, `gemini-4-neon` o `gemini-4-carbon`) e clicca **Testa connessione → Salva**.
-  - La chiave resta **solo nel `localStorage` del tuo browser** e chiama direttamente `https://generativelanguage.googleapis.com/v1/interactions`.
-  - **Creazione siti web in chat**: scrivi un brief per un nuovo sito (o lancia lo scenario **Nuovo Progetto Sito Web**): quando `@frontend` o `@designer` genera un blocco ````html ... ````, sotto il messaggio compaiono automaticamente **Anteprima Live** (Desktop / Mobile 390px) e **Scarica `index.html`**.
-  - **Protezione anti-spreco FinOps**: finestra scorrevole (ultimi 10 messaggi), cap a 4 turni autonomi, nessun avvio automatico al reload in Live Mode e contatore dei token reali restituiti dall'API.
+1. **⚽ Sportsbook Online B2C Completo (`@sb-frontend`, `@b2c-crm`)**
+   - Palinsesto **Live In-Play & Pre-Match** (Calcio, Tennis, NBA, F1, Esports) con quote che fluttuano in tempo reale, carosello **Quote Maggiorate (Odds Boost)**, **Bet Builder (`SGP+`)**, utilizzo **FreeBet**, **Bonus Multipla** progressivo, **Cashout Live** e ricarica rapida Cashier.
+2. **🧩 Modulo iFrame Sportsbook B2B Turnkey (`@b2b-tam`, `@b2b-sales`)**
+   - Sandbox per operatori partner con **selettore di Lavagna / Overround in tempo reale** (`104.0% Sharp/VIP` vs `106.5% EU Standard` vs `109.5% High Tax` con ricalcolo istantaneo delle quote 1X2), personalizzazione skin brand e log chiamate webhook **Seamless Wallet API** (`POST /v2/wallet/debit`).
+3. **📡 Console Live Trading Desk & Risk Radar MTS (`@head-trader`, `@mts-risk`, `@quant-odds`)**
+   - Pannello sala quote con **Esposizione (Liability) e P&L Bookmaker** per ogni esito 1X2, slider di bilanciamento quote, bottone di emergenza **Global Bet-Stop** e flusso ticket in tempo reale con **Stake Factoring** contro Sharp, Arbitraggisti e Courtsiders.
+4. **🎯 Landing Page Promo B2C Big-Match & Simulatore FTD (`@b2c-affiliates`)**
+   - Pagina di acquisizione affiliati con simulatore interattivo **Primo Deposito (FTD) + Bonus 100% + FreeBet**, tracking postback S2S e trasparenza rollover.
 
-## Organigramma (12 Agenti AI · 4 Reparti)
+Tutti i moduli generati vengono verificati automaticamente su **4 criteri regolatori** (`18+ Gate`, `Gioco Responsabile`, `GLI-33 / IBIA / ADM-MGA`, `Motore Quote JS`).
 
-| Reparto | Agente | Handle | Ruolo |
+---
+
+## Organigramma Sportsbook B2B + B2C (18 Agenti AI · 6 Divisioni)
+
+| Divisione | Agente | Handle | Ruolo Operativo |
 | :--- | :--- | :--- | :--- |
-| **Leadership & Prodotto** | Alessandro | `@ceo` | Founder & CEO |
-| **Leadership & Prodotto** | Elena | `@cto` | CTO & Architect |
-| **Leadership & Prodotto** | Giulia | `@pm` | Product Manager |
-| **Engineering & Design** | Marco | `@designer` | Product Designer |
-| **Engineering & Design** | Sara | `@frontend` | Senior Frontend |
-| **Engineering & Design** | Luca | `@backend` | Senior Backend |
-| **Engineering & Design** | Matteo | `@devops` | DevOps & Security |
-| **Engineering & Design** | Chiara | `@qa` | QA & Reliability |
-| **Growth & Clienti** | Federica | `@growth` | Growth & Marketing |
-| **Growth & Clienti** | Davide | `@sales` | B2B Account Exec |
-| **Growth & Clienti** | Valentina | `@support` | Customer Success |
-| **Operations & Finance** | Lorenzo | `@finance` | Finance & Ops |
+| **Executive & Product** | Lorenzo Vance | `@ceo` | CEO Sportsbook (B2B & B2C) |
+| **Executive & Product** | Elena Rostova | `@cto` | CTO & Betting Core Architect (100k bet/s) |
+| **Executive & Product** | Giulia Ferri | `@cpo` | VP Sportsbook Product (SGP+, Cashout, 2-UP) |
+| **Trading, Odds & MTS Risk** | Matteo Greco | `@head-trader` | Head of Trading (Pre-Match & In-Play) *(Builder)* |
+| **Trading, Odds & MTS Risk** | Viktor Lindqvist | `@quant-odds` | Quant & AI Odds Mathematician |
+| **Trading, Odds & MTS Risk** | Dario Colombo | `@mts-risk` | MTS Risk, Sharp & Anti-Arbing Lead |
+| **Trading, Odds & MTS Risk** | Andrei Popescu | `@feeds-ops` | Live Feeds (Sportradar/Genius) & Settlement |
+| **B2C Acquisition, CRM & VIP** | Federica Neri | `@b2c-affiliates` | Head of B2C Affiliates & Media (FTD/CPA/NGR) *(Builder)* |
+| **B2C Acquisition, CRM & VIP** | Marco Bellini | `@b2c-crm` | B2C CRM, Odds Boost, FreeBet & VIP Lead |
+| **B2C Acquisition, CRM & VIP** | Valentina Bruno | `@player-support` | B2C Betting Support & VIP Host 24/7 |
+| **B2B Sales & Operator TAM** | Gabriele Costa | `@b2b-sales` | VP B2B Sportsbook Sales (Turnkey / MTS Deals) |
+| **B2B Sales & Operator TAM** | Chiara Riva | `@b2b-tam` | B2B Technical Account Manager (TAM) *(Builder)* |
+| **Sportsbook Tech & PAM** | Sara Galli | `@sb-frontend` | Sportsbook UI & BetSlip Lead *(Builder)* |
+| **Sportsbook Tech & PAM** | Luca Moretti | `@pam-wallet` | PAM, Betting Ledger & Seamless Wallet API |
+| **Sportsbook Tech & PAM** | Federico Sala | `@sre-live` | Live Match SRE, Scaling & DDoS SecOps |
+| **Payments, Integrity & CFO** | Simone Testa | `@payments-fraud` | Payments Cashier PSP & Bonus Abuse Lead |
+| **Payments, Integrity & CFO** | Laura Villa | `@compliance-integrity` | Compliance (ADM PSQF / MGA / GLI-33) & IBIA |
+| **Payments, Integrity & CFO** | Roberto Mazza | `@finance-bi` | Sportsbook CFO, Handle→NGR & Trading BI |
 
-## Canali Aziendali
-- `#all-hands` — OKR trimestrali, lanci e coordinamento generale
-- `#prodotto-roadmap` — Discovery, sprint, UX/UI e metriche di attivazione
-- `#engineering` — Architettura, PR, frontend/backend, DevOps e QA
-- `#incident-room` — War room emergenze produzione, sicurezza e post-mortem
-- `#growth-sales` — Pipeline B2B, marketing, pricing e voce dei clienti
-- `#finance-ops` — Burn rate, runway, FinOps cloud/AI e compliance GDPR
+## Canali Slack Operativi
+- `#sportsbook-command` — Cabina di regia B2B + B2C, KPI Handle/Hold%/NGR e big-match
+- `#trading-desk-live` — Lavagna quote Pre-Match & In-Play, Liability 1X2, SGP+ e Bet-Stop
+- `#mts-risk-antifraud` — Difesa Sharp, Arbitraggisti, Courtsiding, Stake Factoring e IBIA
+- `#b2c-acquisition-affiliates` — Acquisizione FTD B2C, Affiliati CPA/RevShare e Landing Big-Match
+- `#b2c-crm-vip-promos` — Quote Maggiorate, FreeBet, Bonus Multipla, VIP High-Roller e Supporto
+- `#b2b-operators-turnkey` — Vendita piattaforma Sportsbook/iFrame/MTS a operatori B2B e TAM
+- `#sportsbook-tech-pam` — Frontend BetSlip, PAM B2C, Seamless Wallet `<18ms` e SRE Live
+- `#compliance-payments-ngr` — ADM/Sogei, MGA, Brasile, Cashier PSP pre-partita e P&L NGR
